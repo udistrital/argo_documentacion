@@ -1,0 +1,39 @@
+# 04 · Restricciones del esquema migracion con datos ficticios (scripts/pruebas-restricciones.sql)
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+--- Filas válidas
+      tabla      | count 
+-----------------+-------
+ lote_migracion  |     1
+ correspondencia |     1
+ homologacion    |     1
+ registro_legado |     1
+(4 rows)
+
+--- Casos inválidos (cada uno debe ser RECHAZADO)
+CREATE TABLE
+DO
+                        Restricción                         |                                                          Resultado                                                           
+------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------
+ ck_motivo_registro_legado                                  | RECHAZADO: new row for relation "registro_legado" violates check constraint "ck_motivo_registro_legado"
+ ck_tabla_destino_correspondencia                           | RECHAZADO: new row for relation "correspondencia" violates check constraint "ck_tabla_destino_correspondencia"
+ uq_tabla_origen_llave_origen_tabla_destino_correspondencia | RECHAZADO: duplicate key value violates unique constraint "uq_tabla_origen_llave_origen_tabla_destino_correspondencia"
+ uq_tabla_origen_valor_origen_columna_destino_homologacion  | RECHAZADO: duplicate key value violates unique constraint "uq_tabla_origen_valor_origen_columna_destino_homologacion"
+ fk_correspondencia_contrato_general                        | RECHAZADO: insert or update on table "correspondencia" violates foreign key constraint "fk_correspondencia_contrato_general"
+ fk_registro_legado_lote_migracion                          | RECHAZADO: insert or update on table "registro_legado" violates foreign key constraint "fk_registro_legado_lote_migracion"
+ ck_estado_lote_migracion                                   | RECHAZADO: new row for relation "lote_migracion" violates check constraint "ck_estado_lote_migracion"
+ ck_fecha_fin_lote_migracion                                | RECHAZADO: new row for relation "lote_migracion" violates check constraint "ck_fecha_fin_lote_migracion"
+ datos_origen NOT NULL                                      | RECHAZADO: null value in column "datos_origen" of relation "registro_legado" violates not-null constraint
+(9 rows)
+
+--- Consulta de trazabilidad: todo lo migrado y conservado de un contrato
+     fuente      |     tabla_origen      | llave_origen |              detalle              
+-----------------+-----------------------+--------------+-----------------------------------
+ correspondencia | argo.contrato_general | 1234|2019    | contrato_general#1
+ registro_legado | argo.lugar_ejecucion  | 77           | SIN_CORRESPONDENCIA Cra 7 # 40-53
+(2 rows)
+

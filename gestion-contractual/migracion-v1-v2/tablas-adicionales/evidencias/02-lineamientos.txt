@@ -1,0 +1,32 @@
+# 02 · Lineamientos OAS sobre el esquema migracion (scripts/lineamientos.sql)
++----+------------------------------------------------------------------------------+-----------+------------+
+| #  |                                 Lineamiento                                  | Resultado | No cumplen |
++----+------------------------------------------------------------------------------+-----------+------------+
+|  1 | Tablas en snake_case y singular                                              | OK        |            |
+|  2 | Columnas en snake_case                                                       | OK        |            |
+|  3 | PK "id" serial (integer + secuencia), nombrada pk_<tabla>                    | OK        |            |
+|  4 | FK: columna <tabla_referenciada>_id y restricción fk_<origen>_<referenciada> | OK        |            |
+|  5 | activo boolean NOT NULL DEFAULT true                                         | OK        |            |
+|  6 | fecha_creacion y fecha_modificacion timestamp                                | OK        |            |
+|  7 | varchar siempre con longitud explícita                                       | OK        |            |
+|  8 | numeric solo (20,7) montos o (5,4) porcentajes                               | OK        |            |
+|  9 | UNIQUE nombradas uq_<columnas>_<tabla>                                       | OK        |            |
+| 10 | CHECK nombradas ck_<columna>_<tabla>                                         | OK        |            |
+| 11 | Índices nombrados idx_<tabla>_<campo>                                        | OK        |            |
+| 12 | Columnas FK con índice                                                       | OK        |            |
+| 13 | Nombres de restricciones e índices <= 63 caracteres                          | OK        |            |
+| 14 | COMMENT ON en todas las tablas                                               | OK        |            |
+| 15 | COMMENT ON en todas las columnas                                             | OK        |            |
++----+------------------------------------------------------------------------------+-----------+------------+
+
+
+Desviaciones declaradas (informativo, documentadas en reglas-migracion.md):
++--------------------------------+---------+-----------------------------------+
+|            Columna             |  Tipo   |              Motivo               |
++--------------------------------+---------+-----------------------------------+
+| correspondencia.id_destino     | integer | referencia sin FK física          |
+| homologacion.tipo_parametro_id | integer | referencia sin FK física          |
+| homologacion.valor_destino     | integer | referencia sin FK física          |
+| registro_legado.datos_origen   | jsonb   | tipo no listado en el lineamiento |
++--------------------------------+---------+-----------------------------------+
+

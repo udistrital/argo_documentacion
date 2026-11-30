@@ -1,0 +1,38 @@
+# 01 · Carga del DDL v2 (gestion_contractual_crud develop) + DDL de migracion en postgres:14
+# Fecha: 2026-11-30 17:13:52 -0500
+PostgreSQL 14.24 (Debian 14.24-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+## gestion_contractual.sql (develop)
+    146 COMMENT
+     16 CREATE INDEX
+      1 CREATE SCHEMA
+     14 CREATE TABLE
+      1 SET
+
+## ddl/tablas-adicionales.sql
+     48 COMMENT
+      7 CREATE INDEX
+      1 CREATE SCHEMA
+      4 CREATE TABLE
+      1 DO
+      1 SET
+
+## Objetos creados por esquema
+       esquema       | tablas | pk | fk | uq | ck | indices 
+---------------------+--------+----+----+----+----+---------
+ gestion_contractual |     14 | 14 | 13 |  3 |  0 |      33
+ migracion           |      4 |  4 |  4 |  4 |  4 |      15
+(2 rows)
+
+## FK de migracion hacia gestion_contractual (bloque condicionado)
+               conname               |           tabla           |              referencia              
+-------------------------------------+---------------------------+--------------------------------------
+ fk_correspondencia_contrato_general | migracion.correspondencia | gestion_contractual.contrato_general
+ fk_correspondencia_lote_migracion   | migracion.correspondencia | migracion.lote_migracion
+ fk_registro_legado_contrato_general | migracion.registro_legado | gestion_contractual.contrato_general
+ fk_registro_legado_lote_migracion   | migracion.registro_legado | migracion.lote_migracion
+(4 rows)
+
+## Bloque condicionado en una BD SIN gestion_contractual
+psql:<stdin>:175: NOTICE:  gestion_contractual.contrato_general no está en esta BD: no se crean las FK hacia el modelo v2
+FK creadas: 2
