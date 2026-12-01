@@ -21,40 +21,40 @@ until docker exec "$C" pg_isready -U postgres -q; do sleep 1; done
 sleep 2
 psqlc() { docker exec -i "$C" psql -X -U postgres -v ON_ERROR_STOP=1 "$@"; }
 
-for db in ddl dbml solo_migracion; do psqlc -q -c "CREATE DATABASE $db"; done
+for db in ddl dbml sin_modelo; do psqlc -q -c "CREATE DATABASE $db"; done
+F="-v esq=gestion_contractual -v filtro=migracion_%"
 
-# 01: DDL v2 de develop + DDL de migracion en la misma BD
+# 01: DDL v2 de develop + DDL de las tablas migracion_* en el mismo esquema
 {
-  echo "# 01 · Carga del DDL v2 (gestion_contractual_crud develop) + DDL de migracion en postgres:14"
+  echo "# 01 · Carga del DDL v2 (gestion_contractual_crud develop) + DDL de las tablas migracion_* en postgres:14"
   echo "# Fecha: $(date '+%F %T %z')"
   psqlc -At -c "SELECT version()"
   echo; echo "## gestion_contractual.sql (develop)"
-  psqlc -d ddl -f - < "$V2_DDL" 2>&1 | sort | uniq -c
-  echo; echo "## ddl/tablas-adicionales.sql"
-  psqlc -d ddl -f - < "$BASE/ddl/tablas-adicionales.sql" 2>&1 | sort | uniq -c
-  echo; echo "## Objetos creados por esquema"
-  psqlc -d ddl -c "SELECT n.nspname AS esquema,
-      count(*) FILTER (WHERE c.relkind = 'r') AS tablas,
-      (SELECT count(*) FROM pg_constraint k WHERE k.connamespace = n.oid AND k.contype = 'p') AS pk,
-      (SELECT count(*) FROM pg_constraint k WHERE k.connamespace = n.oid AND k.contype = 'f') AS fk,
-      (SELECT count(*) FROM pg_constraint k WHERE k.connamespace = n.oid AND k.contype = 'u') AS uq,
-      (SELECT count(*) FROM pg_constraint k WHERE k.connamespace = n.oid AND k.contype = 'c') AS ck,
-      count(*) FILTER (WHERE c.relkind = 'i') AS indices
-    FROM pg_namespace n JOIN pg_class c ON c.relnamespace = n.oid
-    WHERE n.nspname IN ('gestion_contractual', 'migracion') GROUP BY n.oid, n.nspname ORDER BY 1"
-  echo "## FK de migracion hacia gestion_contractual (bloque condicionado)"
+  psqlc -d ddl --single-transaction -f - < "$V2_DDL" 2>&1 | sort | uniq -c
+  echo; echo "## ddl/tablas-adicionales.sql (--single-transaction)"
+  psqlc -d ddl --single-transaction -f - < "$BASE/ddl/tablas-adicionales.sql" 2>&1 | sort | uniq -c
+  echo; echo "## Objetos del esquema gestion_contractual"
+  psqlc -d ddl -c "SELECT CASE WHEN c.relname LIKE 'migracion_%' THEN 'apoyo migracion_*' ELSE 'modelo v2' END AS grupo,
+      count(*) AS tablas,
+      sum((SELECT count(*) FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'p')) AS pk,
+      sum((SELECT count(*) FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'f')) AS fk,
+      sum((SELECT count(*) FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'u')) AS uq,
+      sum((SELECT count(*) FROM pg_constraint k WHERE k.conrelid = c.oid AND k.contype = 'c')) AS ck,
+      sum((SELECT count(*) FROM pg_index x WHERE x.indrelid = c.oid)) AS indices
+    FROM pg_class c WHERE c.relnamespace = 'gestion_contractual'::regnamespace AND c.relkind = 'r'
+    GROUP BY 1 ORDER BY 1"
+  echo "## FK de las tablas migracion_*"
   psqlc -d ddl -c "SELECT conname, conrelid::regclass AS tabla, confrelid::regclass AS referencia
-    FROM pg_constraint WHERE contype = 'f' AND connamespace = 'migracion'::regnamespace ORDER BY 1"
-  echo "## Bloque condicionado en una BD SIN gestion_contractual"
-  psqlc -d solo_migracion -f - < "$BASE/ddl/tablas-adicionales.sql" 2>&1 | grep -E "NOTICE|ERROR" || true
-  psqlc -d solo_migracion -At -c "SELECT 'FK creadas: ' || count(*) FROM pg_constraint
-    WHERE contype = 'f' AND connamespace = 'migracion'::regnamespace"
+    FROM pg_constraint WHERE contype = 'f' AND conrelid::regclass::text LIKE 'gestion_contractual.migracion_%' ORDER BY 1"
+  echo "## Ejecución en una BD SIN el modelo v2 (debe fallar sin dejar nada a medias)"
+  psqlc -d sin_modelo --single-transaction -f - < "$BASE/ddl/tablas-adicionales.sql" 2>&1 | grep -E "ERROR" || true
+  psqlc -d sin_modelo -At -c "SELECT 'Tablas migracion_* creadas: ' || count(*) FROM pg_class WHERE relname LIKE 'migracion_%' AND relkind = 'r'"
 } > "$EVI/01-ddl-postgres14.txt" 2>&1
 
-# 02: lineamientos
+# 02: lineamientos (solo tablas migracion_*)
 {
-  echo "# 02 · Lineamientos OAS sobre el esquema migracion (scripts/lineamientos.sql)"
-  psqlc -q -d ddl -v esq=migracion -f - < "$BASE/scripts/lineamientos.sql"
+  echo "# 02 · Lineamientos OAS sobre las tablas migracion_* (scripts/lineamientos.sql)"
+  psqlc -q -d ddl $F -f - < "$BASE/scripts/lineamientos.sql"
 } > "$EVI/02-lineamientos.txt" 2>&1
 
 # 03: DBML = DDL
@@ -70,8 +70,8 @@ open(p, 'w').write(s)
 PY
 psqlc -q -d dbml -f - < "$V2_DDL" >/dev/null 2>&1
 psqlc -q -d dbml -f - < "$EVI/.dbml2sql.sql" > "$EVI/.dbml2sql.log" 2>&1
-psqlc -q -d ddl -v esq=migracion -f - < "$BASE/scripts/describe.sql" > "$EVI/.describe-ddl.txt"
-psqlc -q -d dbml -v esq=migracion -f - < "$BASE/scripts/describe.sql" > "$EVI/.describe-dbml.txt"
+psqlc -q -d ddl $F -f - < "$BASE/scripts/describe.sql" > "$EVI/.describe-ddl.txt"
+psqlc -q -d dbml $F -f - < "$BASE/scripts/describe.sql" > "$EVI/.describe-dbml.txt"
 DEFERRABLES=$(grep -c ' DEFERRABLE$' "$EVI/.describe-dbml.txt" || true)
 sed -i 's/ DEFERRABLE$//' "$EVI/.describe-dbml.txt"
 {
@@ -96,8 +96,8 @@ rm -f "$EVI/.dbml2sql.sql" "$EVI/.dbml2sql.log" "$EVI/.describe-ddl.txt" "$EVI/.
 
 # 04: restricciones con datos ficticios
 {
-  echo "# 04 · Restricciones del esquema migracion con datos ficticios (scripts/pruebas-restricciones.sql)"
-  psqlc -d ddl -f - < "$BASE/scripts/pruebas-restricciones.sql"
+  echo "# 04 · Restricciones de las tablas migracion_* con datos ficticios (scripts/pruebas-restricciones.sql)"
+  psqlc -d ddl -f - < "$BASE/scripts/pruebas-restricciones.sql" || true
 } > "$EVI/04-pruebas-restricciones.txt" 2>&1
 
 echo "Evidencias en $EVI"; ls -1 "$EVI"

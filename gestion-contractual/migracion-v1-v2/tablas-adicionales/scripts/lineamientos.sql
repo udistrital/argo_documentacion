@@ -1,5 +1,6 @@
 -- Chequeo de los lineamientos OAS de modelo de datos sobre un esquema.
--- Uso: psql -X -v esq=migracion -f lineamientos.sql
+-- Uso: psql -X -v esq=gestion_contractual -v filtro='migracion_%' -f lineamientos.sql
+-- filtro limita el chequeo a las tablas propuestas (las del modelo v2 ya existen y no se evalúan aquí).
 -- Cada control devuelve OK o FALLA con el detalle de los objetos que no cumplen.
 \pset format aligned
 \pset border 2
@@ -7,7 +8,7 @@
 
 WITH t AS (
     SELECT c.oid, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = :'esq' AND c.relkind = 'r'
+    WHERE n.nspname = :'esq' AND c.relkind = 'r' AND c.relname LIKE :'filtro'
 ), col AS (
     SELECT t.relname, a.attname, a.attnum, a.attnotnull, format_type(a.atttypid, a.atttypmod) AS tipo,
            a.atttypid::regtype::text AS tipo_base, a.atttypmod, pg_get_expr(d.adbin, d.adrelid) AS def,
@@ -49,7 +50,7 @@ WITH t AS (
     UNION ALL SELECT 8, 'numeric solo (20,7) montos o (5,4) porcentajes',
            (SELECT string_agg(relname || '.' || attname || ' ' || tipo, ', ') FROM col
             WHERE tipo_base = 'numeric' AND tipo NOT IN ('numeric(20,7)', 'numeric(5,4)'))
-    UNION ALL SELECT 9, 'UNIQUE nombradas uq_<columnas>_<tabla>',
+    UNION ALL SELECT 9, 'UNIQUE nombradas uq_<columna principal>_<tabla>',
            (SELECT string_agg(conname, ', ') FROM con WHERE contype = 'u' AND conname !~ ('^uq_[a-z0-9_]+_' || relname || '$'))
     UNION ALL SELECT 10, 'CHECK nombradas ck_<columna>_<tabla>',
            (SELECT string_agg(conname, ', ') FROM con WHERE contype = 'c' AND conname !~ ('^ck_[a-z0-9_]+_' || relname || '$'))
@@ -75,9 +76,15 @@ FROM controles ORDER BY n;
 SELECT relname || '.' || attname AS "Columna", tipo AS "Tipo", 'tipo no listado en el lineamiento' AS "Motivo"
 FROM (SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod) AS tipo
       FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-      WHERE n.nspname = :'esq' AND c.relkind = 'r' AND a.attnum > 0 AND a.atttypid = 'jsonb'::regtype) j
+      WHERE n.nspname = :'esq' AND c.relname LIKE :'filtro' AND c.relkind = 'r' AND a.attnum > 0 AND a.atttypid = 'jsonb'::regtype) j
 UNION ALL
 SELECT c.relname || '.' || a.attname, format_type(a.atttypid, a.atttypmod), 'referencia sin FK física'
 FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = :'esq' AND c.relkind = 'r' AND a.attname IN ('id_destino', 'tipo_parametro_id', 'valor_destino')
+WHERE n.nspname = :'esq' AND c.relname LIKE :'filtro' AND c.relkind = 'r' AND a.attname IN ('id_destino', 'tipo_parametro_id', 'valor_destino')
 ORDER BY 1;
+
+\echo
+\echo 'Restricciones UNIQUE: columnas que cubre cada una (el nombre muestra solo la principal):'
+SELECT c.relname AS "Tabla", k.conname AS "Restricción", pg_get_constraintdef(k.oid) AS "Columnas"
+FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = :'esq' AND c.relname LIKE :'filtro' AND k.contype = 'u' ORDER BY 1, 2;

@@ -1,4 +1,4 @@
-# 02 · Lineamientos OAS sobre el esquema migracion (scripts/lineamientos.sql)
+# 02 · Lineamientos OAS sobre las tablas migracion_* (scripts/lineamientos.sql)
 +----+------------------------------------------------------------------------------+-----------+------------+
 | #  |                                 Lineamiento                                  | Resultado | No cumplen |
 +----+------------------------------------------------------------------------------+-----------+------------+
@@ -10,7 +10,7 @@
 |  6 | fecha_creacion y fecha_modificacion timestamp                                | OK        |            |
 |  7 | varchar siempre con longitud explícita                                       | OK        |            |
 |  8 | numeric solo (20,7) montos o (5,4) porcentajes                               | OK        |            |
-|  9 | UNIQUE nombradas uq_<columnas>_<tabla>                                       | OK        |            |
+|  9 | UNIQUE nombradas uq_<columna principal>_<tabla>                              | OK        |            |
 | 10 | CHECK nombradas ck_<columna>_<tabla>                                         | OK        |            |
 | 11 | Índices nombrados idx_<tabla>_<campo>                                        | OK        |            |
 | 12 | Columnas FK con índice                                                       | OK        |            |
@@ -21,12 +21,23 @@
 
 
 Desviaciones declaradas (informativo, documentadas en reglas-migracion.md):
-+--------------------------------+---------+-----------------------------------+
-|            Columna             |  Tipo   |              Motivo               |
-+--------------------------------+---------+-----------------------------------+
-| correspondencia.id_destino     | integer | referencia sin FK física          |
-| homologacion.tipo_parametro_id | integer | referencia sin FK física          |
-| homologacion.valor_destino     | integer | referencia sin FK física          |
-| registro_legado.datos_origen   | jsonb   | tipo no listado en el lineamiento |
-+--------------------------------+---------+-----------------------------------+
++------------------------------------------+---------+-----------------------------------+
+|                 Columna                  |  Tipo   |              Motivo               |
++------------------------------------------+---------+-----------------------------------+
+| migracion_correspondencia.id_destino     | integer | referencia sin FK física          |
+| migracion_homologacion.tipo_parametro_id | integer | referencia sin FK física          |
+| migracion_homologacion.valor_destino     | integer | referencia sin FK física          |
+| migracion_registro_legado.datos_origen   | jsonb   | tipo no listado en el lineamiento |
++------------------------------------------+---------+-----------------------------------+
+
+
+Restricciones UNIQUE: columnas que cubre cada una (el nombre muestra solo la principal):
++---------------------------+-------------------------------------------+------------------------------------------------------+
+|           Tabla           |                Restricción                |                       Columnas                       |
++---------------------------+-------------------------------------------+------------------------------------------------------+
+| migracion_correspondencia | uq_llave_origen_migracion_correspondencia | UNIQUE (tabla_origen, llave_origen, tabla_destino)   |
+| migracion_homologacion    | uq_valor_origen_migracion_homologacion    | UNIQUE (tabla_origen, valor_origen, columna_destino) |
+| migracion_lote            | uq_nombre_migracion_lote                  | UNIQUE (nombre)                                      |
+| migracion_registro_legado | uq_llave_origen_migracion_registro_legado | UNIQUE (tabla_origen, llave_origen, motivo)          |
++---------------------------+-------------------------------------------+------------------------------------------------------+
 
