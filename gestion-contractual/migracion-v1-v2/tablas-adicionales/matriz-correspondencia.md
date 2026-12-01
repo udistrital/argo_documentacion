@@ -11,13 +11,13 @@ Estado: propuesta sin validar por el analista, el LT ni el DBA. Tipos de v1 **pr
 
 **Clases**: DIRECTO · TRANSF (transformación) · PARAM (homologación a `parametros_crud`) · SIN CORR (se conserva en tabla adicional) · DESCARTABLE (con justificación) · POR CONFIRMAR.
 
-**Notación**: `ctr(numero_contrato, vigencia)` = el `contrato_general_id` v2 que se obtiene en `migracion.correspondencia` con la llave v1 del contrato. `RL` = `migracion.registro_legado`. `HOM` = `migracion.homologacion`.
+**Notación**: `ctr(numero_contrato, vigencia)` = el `contrato_general_id` v2 que se obtiene en `migracion_correspondencia` con la llave v1 del contrato. `RL` = `migracion_registro_legado`. `HOM` = `migracion_homologacion`.
 
 ---
 
 ## 1. `argo.contrato_general` → `contrato_general` (+ `ordenador_contrato`, `supervisor_contrato`, `convenio`)
 
-PK v1 compuesta (`numero_contrato`, `vigencia`) → PK v2 `id` serial. Correspondencia: `correspondencia(tabla_origen='argo.contrato_general', llave_origen='<numero_contrato>|<vigencia>', tabla_destino='contrato_general', id_destino=id)`.
+PK v1 compuesta (`numero_contrato`, `vigencia`) → PK v2 `id` serial. Correspondencia: `migracion_correspondencia(tabla_origen='argo.contrato_general', llave_origen='<numero_contrato>|<vigencia>', tabla_destino='contrato_general', id_destino=id)`.
 
 | Origen v1 | Tipo v1 (diag / Go) | Destino v2 | Tipo v2 | Regla | Clase |
 |---|---|---|---|---|---|

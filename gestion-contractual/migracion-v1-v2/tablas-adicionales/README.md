@@ -1,44 +1,53 @@
 # Tablas adicionales para la migración ARGO v1 → modelo v2 (#421)
 
-Diseño de las tablas que conservan la trazabilidad y la información de ARGO v1 que no tiene lugar en el modelo v2 de gestión contractual. **Propuesta: no ejecuta cambios en ninguna base de datos.** El DDL se validó solo en un contenedor local `postgres:14`.
+Qué información de ARGO v1 no tiene lugar en el modelo v2 de gestión contractual y dónde se guarda para no perderla. **Propuesta: no ejecuta cambios en ninguna base de datos.** El DDL se validó solo en un contenedor local `postgres:14`.
 
-**En cifras:** 17 tablas de ARGO v1 comparadas, 170 columnas: 119 con destino en v2 (37 directo, 56 con transformación, 26 vía Parámetros), 32 sin destino, 14 descartables y 5 por confirmar. Ver `tablas-v1-sin-destino.md`.
+**En cifras:** 17 tablas de ARGO v1 comparadas, 170 columnas: 119 con destino en v2 (37 directo, 56 con transformación, 26 vía Parámetros), 32 sin destino, 14 descartables y 5 por confirmar.
 
-**Estado:** pendiente de validación funcional (analista) y técnica (LT y DBA). Los tipos de ARGO v1 son provisionales hasta tener el `pg_dump --schema-only`.
+**Estado:** origen confirmado por el LT (ARGO v1 en producción). Pendiente de validación funcional (analista) y técnica (LT y DBA). Los tipos de ARGO v1 son provisionales hasta tener el `pg_dump --schema-only`.
 
-## Propuesta en una tabla
+## 1. Tablas de v1 que no pasan completas
 
-Esquema `migracion` (propuesto), en la misma BD que `gestion_contractual`.
+El listado completo, con el destino propuesto de cada una y las tablas que sí pasan completas, está en **[`tablas-v1-sin-destino.md`](tablas-v1-sin-destino.md)**. En resumen:
 
-| Tabla | Qué conserva | Origen | Destino |
-|---|---|---|---|
-| `lote_migracion` | Cada ejecución de la carga (ensayo o definitiva) | Scripts de carga | Auditoría y reversión por lote |
-| `correspondencia` | Llave v1 ↔ `id` v2 de cada fila migrada | PK v1 (en contrato: `numero_contrato\|vigencia`) | Las 14 tablas v2 |
-| `homologacion` | Valor v1 → id en Parámetros CRUD u OIKOS | `argo.parametros`, `estado_contrato`, `tipo_contrato`, textos de sede y dependencia… | 26 columnas `*_id` de v2 y los `*_legado_id` de sede y dependencia |
-| `registro_legado` | Fila v1 completa (`jsonb`) de lo que no tiene destino, con motivo | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino, truncados, huérfanos | Consulta y auditoría |
-
-### Trazabilidad: por qué una tabla de correspondencia
-
-| Criterio | `correspondencia` (propuesta) | Columnas `*_legado` en las tablas v2 |
+| Tabla v1 | Columnas sin destino | Destino propuesto |
 |---|---|---|
-| Cambia el modelo v2 acordado | No | Sí: unas 13 tablas, modelos del CRUD, DBML, swagger y DDL ya entregado al DBA |
-| PK compuesta de v1 y casos 1:N o N:1 | Sí | Solo con más columnas |
-| Contratos nuevos | No les afecta | Columnas nulas para siempre |
-| Consulta | Join al esquema `migracion` | Directa |
+| `lugar_ejecucion` | 5 de 5 | `migracion_registro_legado` (o tabla propia si se debe consultar desde Argo v2) |
+| `ordenadores` (desconectada en v1) | 6 de 11 | `migracion_registro_legado` |
+| `ordenador_gasto` | 4 de 4 | `migracion_registro_legado` |
+| `supervisor_contrato` (maestro v1) | 6 de 12 | `migracion_registro_legado` |
+| `contrato_general` | 4 de 45 | `migracion_registro_legado` |
+| `contrato_suscrito` | 2 de 7 | `migracion_registro_legado` |
+| `amparo_contrato` | 1 de 6 | `migracion_registro_legado` |
+| `convenio` | 11 descartables de 14 | Se descarta (por confirmar) |
+| `especificacion_tecnica` | 4 de 7 | Módulo fuera de alcance |
 
-Las columnas `*_legado` que v2 ya tiene (`usuario_legado`, `sede_legado`, `cargo_legado`, `ordenador_argo_id`…) se usan tal como están.
+## 2. Tablas de apoyo a la migración
+
+Van en el mismo esquema del modelo (`gestion_contractual`), con el prefijo `migracion_` para distinguirlas de las tablas de negocio. Guardan **solo** lo que no cabe en v2, no todo v1.
+
+| Tabla | Para qué sirve | Ejemplo (ficticio) |
+|---|---|---|
+| `migracion_correspondencia` | Relaciona cada registro de v1 con su id en v2. **La mínima indispensable** | El contrato 123 de 2023 de v1 ahora es el id 45 en `contrato_general` |
+| `migracion_registro_legado` | Guarda la fila de v1 que no cabe en v2, ligada al contrato v2 | El lugar de ejecución "Cra 7 # 40-53" del contrato 45 |
+| `migracion_homologacion` | Traduce los códigos de v1 a los parámetros de v2 | El tipo de contrato 3 de v1 corresponde a un parámetro del tipo 112 (Contrato) en v2 |
+| `migracion_lote` | Registra cada ejecución de la carga | "ensayo-01", fecha, usuario y estado |
+
+Diagrama: [`evidencias/05-diagrama-tablas-adicionales.png`](evidencias/05-diagrama-tablas-adicionales.png).
+
+Las columnas `*_legado` que v2 ya tiene (`usuario_legado`, `sede_legado`, `cargo_legado`, `ordenador_argo_id`…) se usan tal como están. No se agregan columnas nuevas a las tablas del modelo v2.
 
 ## Archivos
 
 | Archivo | Contenido |
 |---|---|
-| `modelo-migracion.dbml` | Modelo en DBML (fuente para dbdiagram.io). Idéntico al DDL |
-| `ddl/tablas-adicionales.sql` | DDL propuesto con `COMMENT ON`. Las FK hacia `gestion_contractual` van en un bloque condicionado al final |
-| `diccionario-datos.md` | Tabla, columna, tipo, nulo, default, restricción, descripción y origen en ARGO v1 |
 | `tablas-v1-sin-destino.md` | **Listado de las tablas de ARGO v1 que no pasan completas a v2**, con su destino propuesto, y las que sí pasan |
 | `matriz-correspondencia.md` | Columna a columna, 17 tablas v1 → v2: tipos, regla y clase (DIRECTO, TRANSF, PARAM, SIN CORR, DESCARTABLE, POR CONFIRMAR) |
-| `reglas-migracion.md` | Orden de carga, transformaciones, nulos, duplicados, huérfanos, trazabilidad, decisiones para el LT, nota de datos personales para el DBA, fuera de alcance |
-| `alternativa-tablas-tipadas.md` | Alternativa sin implementar: tablas tipadas en lugar de `jsonb` |
+| `modelo-migracion.dbml` | Modelo en DBML (fuente para dbdiagram.io). Idéntico al DDL |
+| `ddl/tablas-adicionales.sql` | DDL propuesto con `COMMENT ON`. Se ejecuta después de `gestion_contractual.sql`, en una sola transacción |
+| `diccionario-datos.md` | Tabla, columna, tipo, nulo, default, restricción, descripción y origen en ARGO v1; columnas que cubre cada restricción única |
+| `reglas-migracion.md` | Orden de carga, transformaciones, nulos, duplicados, huérfanos, trazabilidad, decisiones para el LT, recomendación de permisos y datos personales para el DBA, fuera de alcance |
+| `alternativa-tablas-tipadas.md` | Alternativa sin implementar: tablas tipadas en lugar de JSON, si la información se debe consultar desde Argo v2 |
 | `scripts/validar-local.sh` | Validación en Docker `postgres:14` (genera `evidencias/01`–`04`) |
 | `scripts/lineamientos.sql`, `scripts/describe.sql`, `scripts/pruebas-restricciones.sql` | Chequeo de lineamientos, catálogo normalizado y pruebas de restricciones |
 | `scripts/genera_diccionario.py`, `scripts/genera_diagrama.py` | Regeneran el diccionario y el diagrama desde el DDL |
@@ -53,10 +62,10 @@ scripts/validar-local.sh /tmp/gc_v2.sql <ruta>/node_modules/.bin/dbml2sql   # @d
 
 | Evidencia | Resultado |
 |---|---|
-| `01-ddl-postgres14` | DDL v2 de develop (14 tablas) + DDL de migración (4 tablas) cargan sin errores en PostgreSQL 14.24. Sin `gestion_contractual` en la BD, el bloque condicionado no crea las FK y deja un NOTICE |
-| `02-lineamientos` | 15 de 15 controles OK; desviaciones declaradas listadas aparte |
+| `01-ddl-postgres14` | DDL v2 de develop (14 tablas) + 4 tablas `migracion_*` en el mismo esquema: sin errores en PostgreSQL 14.24. En una BD sin el modelo v2 el DDL se detiene con un mensaje claro y no crea nada |
+| `02-lineamientos` | 15 de 15 controles OK sobre las tablas `migracion_*`; desviaciones declaradas listadas aparte |
 | `03-dbml-vs-ddl` | 119 líneas de catálogo comparadas, 0 diferencias (normalizaciones documentadas en la evidencia) |
-| `04-pruebas-restricciones` | 9 de 9 casos inválidos rechazados (CHECK, UNIQUE, FK y NOT NULL) |
+| `04-pruebas-restricciones` | 17 de 17 casos como se esperaba: duplicados rechazados y variaciones aceptadas en las 3 restricciones únicas de 3 columnas, más CHECK, FK y NOT NULL |
 | `05-diagrama-tablas-adicionales` | Diagrama ER |
 
 ## Fuentes
@@ -70,8 +79,9 @@ scripts/validar-local.sh /tmp/gc_v2.sql <ruta>/node_modules/.bin/dbml2sql   # @d
 
 ## Pendientes
 
-1. **Origen de la migración** (LT): ARGO v1 en producción o el modelo NestJS de la #396. En la #389 se indicó que no habría migración.
-2. `pg_dump --schema-only` de las tablas de contratación de ARGO v1 y conteo de filas (DBA), para cerrar los tipos provisionales de la matriz.
-3. Decisiones del LT: módulos que entran (novedades), `jsonb` o tablas tipadas, esquema y BD, tablas permanentes, usuario técnico para `usuario_id`, `amparo_id` nulo (opciones A/B).
-4. Preguntas para el analista: `numero_contrato` v1 → `consecutivo_elaboracion` o `numero_contrato`; destino de `ordenador_gasto`; significado del `estado` booleano.
-5. Validación funcional (analista) y técnica (LT y DBA).
+1. Módulos que entran: novedades, órdenes de compra y necesidades (LT).
+2. Si alguna tabla del listado, como `lugar_ejecucion`, se debe consultar desde Argo v2 (LT): en ese caso conviene una tabla propia y no el JSON.
+3. Estado de la BD nueva del modelo v2 y `pg_dump --schema-only` de las tablas de contratación de ARGO v1 con conteo de filas (DBA).
+4. Decisiones del LT: tablas permanentes, usuario técnico para `usuario_id`, `amparo_id` nulo (opciones en `reglas-migracion.md` §6.1).
+5. Preguntas para el analista: `numero_contrato` v1 → `consecutivo_elaboracion` o `numero_contrato`; destino de `ordenador_gasto`; significado del `estado` booleano.
+6. Validación funcional (analista) y técnica (LT, DBA y equipo del profe Jorge).
