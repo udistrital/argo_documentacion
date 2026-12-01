@@ -24,15 +24,13 @@ for nombre, cuerpo in re.findall(r"CREATE TABLE (\w+) \((.*?)\n\);", DDL, flags=
         fk.add(c)
     tablas[nombre] = dict(cols=cols, pk=pk, fk=fk, ck=re.findall(r"CONSTRAINT (ck_\w+)", cuerpo),
                           uq=re.findall(r"CONSTRAINT (uq_\w+)", cuerpo))
-for t, c in re.findall(r"ALTER TABLE migracion\.(\w+)\s+ADD CONSTRAINT \w+\s+FOREIGN KEY \((\w+)\)", DDL):
-    tablas[t]["fk"].add(c)
 
-POS = {"lote_migracion": (60, 330), "correspondencia": (520, 60), "registro_legado": (520, 560),
-       "homologacion": (1000, 330), "contrato_general": (1000, 60)}
-REFS = [("correspondencia", "lote_migracion_id", "lote_migracion", False),
-        ("registro_legado", "lote_migracion_id", "lote_migracion", False),
-        ("correspondencia", "contrato_general_id", "contrato_general", True),
-        ("registro_legado", "contrato_general_id", "contrato_general", True)]
+POS = {"migracion_lote": (60, 330), "migracion_correspondencia": (520, 60), "migracion_registro_legado": (520, 560),
+       "migracion_homologacion": (1000, 330), "contrato_general": (1000, 60)}
+REFS = [("migracion_correspondencia", "migracion_lote_id", "migracion_lote", False),
+        ("migracion_registro_legado", "migracion_lote_id", "migracion_lote", False),
+        ("migracion_correspondencia", "contrato_general_id", "contrato_general", True),
+        ("migracion_registro_legado", "contrato_general_id", "contrato_general", True)]
 
 
 def caja(nombre, esquema, cols, t=None, ref=False):
@@ -50,17 +48,17 @@ def caja(nombre, esquema, cols, t=None, ref=False):
             f'<table>{"".join(filas)}</table>{extra}</div>')
 
 
-cajas = [caja(n, "migracion", t["cols"], t) for n, t in tablas.items()]
+cajas = [caja(n, "gestion_contractual", t["cols"], t) for n, t in tablas.items()]
 cajas.append(caja("contrato_general", "gestion_contractual", [("id", "serial", True), ("…", "14 tablas del modelo v2", False)], ref=True))
 refs_js = ",".join(f'["{a}.{c}","{b}",{str(cond).lower()}]' for a, c, b, cond in REFS)
 
-pagina = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas adicionales de migración</title>
+pagina = f"""<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tablas de apoyo a la migración</title>
 <style>
 body{{margin:0;background:#fff;font-family:'DejaVu Sans',Arial,sans-serif;color:#1d2733}}
-#lienzo{{position:relative;width:1420px;height:1010px}}
+#lienzo{{position:relative;width:1440px;height:1010px}}
 h1{{position:absolute;left:60px;top:10px;margin:0;font-size:20px}}
 .sub{{position:absolute;left:60px;top:36px;font-size:12px;color:#5b6775}}
-.box{{position:absolute;width:360px;border:1.5px solid #2c5d8f;border-radius:6px;background:#fff;box-shadow:0 1px 3px #0002;font-size:12px}}
+.box{{position:absolute;width:390px;border:1.5px solid #2c5d8f;border-radius:6px;background:#fff;box-shadow:0 1px 3px #0002;font-size:12px}}
 .box.ref{{border-style:dashed;border-color:#7f8c8d;width:300px}}
 .h{{background:#2c5d8f;color:#fff;padding:6px 8px;border-radius:4px 4px 0 0;font-size:13px}}
 .ref .h{{background:#7f8c8d}}
@@ -70,12 +68,12 @@ table{{border-collapse:collapse;width:100%}} td{{padding:2px 6px;border-top:1px 
 svg{{position:absolute;left:0;top:0;pointer-events:none}}
 .ley{{position:absolute;left:60px;top:930px;font-size:12px;color:#5b6775;line-height:1.6}}
 </style></head><body><div id="lienzo">
-<h1>ARGO · Tablas adicionales para la migración ARGO v1 → v2 (#421)</h1>
-<div class="sub">Propuesta · esquema migracion · generado desde ddl/tablas-adicionales.sql</div>
+<h1>ARGO · Tablas de apoyo a la migración ARGO v1 → v2 (#421)</h1>
+<div class="sub">Propuesta · esquema gestion_contractual, prefijo migracion_ · solo para los registros de v1 que no caben en v2 · generado desde ddl/tablas-adicionales.sql</div>
 {''.join(cajas)}
-<svg id="s" width="1420" height="1010"></svg>
+<svg id="s" width="1440" height="1010"></svg>
 <div class="ley">PK llave primaria · FK llave foránea · NN not null · morado: restricciones UNIQUE y CHECK<br>
-Línea continua: FK dentro de migracion · línea discontinua: FK condicionada (solo si ambos esquemas están en la misma BD)<br>
+Línea continua: FK hacia el lote · línea discontinua: FK hacia el contrato del modelo v2 (caja gris, ya existe)<br>
 Todas las tablas llevan activo, fecha_creacion y fecha_modificacion (lineamientos OAS)</div>
 </div><script>
 const refs=[{refs_js}], s=document.getElementById('s'), L=document.getElementById('lienzo').getBoundingClientRect();

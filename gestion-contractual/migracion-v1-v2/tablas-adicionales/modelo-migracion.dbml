@@ -1,14 +1,14 @@
 // ARGO · Migración ARGO v1 → modelo v2 de gestión contractual (#421)
-// Tablas adicionales PROPUESTAS (esquema migracion). Debe quedar idéntico a ddl/tablas-adicionales.sql.
-// gestion_contractual.contrato_general se incluye solo como referencia de las FK condicionadas
+// Tablas de apoyo a la migración PROPUESTAS (esquema gestion_contractual, prefijo migracion_). Debe quedar idéntico a ddl/tablas-adicionales.sql.
+// gestion_contractual.contrato_general se incluye solo como referencia de las FK
 // (definición completa en udistrital/gestion_contractual_crud, develop 4bb8dd1, database/gestion_contractual.dbml).
 
 Project migracion_argo_v1_v2 {
   database_type: 'PostgreSQL'
-  Note: 'Tablas adicionales para migrar ARGO v1 al modelo v2 de gestión contractual (#421). Propuesta: no se ejecuta en ningún ambiente.'
+  Note: 'Tablas de apoyo para migrar ARGO v1 al modelo v2 de gestión contractual (#421). Propuesta: no se ejecuta en ningún ambiente.'
 }
 
-Table migracion.lote_migracion {
+Table gestion_contractual.migracion_lote {
   id serial [not null, note: 'Identificador del lote']
   nombre varchar(100) [not null, note: 'Nombre único del lote, por ejemplo ensayo-01 o produccion']
   descripcion varchar(500) [note: 'Descripción libre del lote']
@@ -22,24 +22,24 @@ Table migracion.lote_migracion {
   fecha_modificacion timestamp [not null, default: `now()`, note: 'Fecha de la última modificación del registro']
 
   indexes {
-    id [pk, name: 'pk_lote_migracion']
-    nombre [unique, name: 'uq_nombre_lote_migracion']
+    id [pk, name: 'pk_migracion_lote']
+    nombre [unique, name: 'uq_nombre_migracion_lote']
   }
 
   checks {
-    `estado IN ('EN_CURSO', 'FINALIZADO', 'FALLIDO', 'REVERTIDO')` [name: 'ck_estado_lote_migracion']
-    `fecha_fin IS NULL OR fecha_fin >= fecha_inicio` [name: 'ck_fecha_fin_lote_migracion']
+    `estado IN ('EN_CURSO', 'FINALIZADO', 'FALLIDO', 'REVERTIDO')` [name: 'ck_estado_migracion_lote']
+    `fecha_fin IS NULL OR fecha_fin >= fecha_inicio` [name: 'ck_fecha_fin_migracion_lote']
   }
 
-  Note: 'Cada ejecución de la migración de ARGO v1 al modelo v2 (ensayo o definitiva). Permite saber qué ejecución creó cada correspondencia y cada registro legado'
+  Note: 'Apoyo a la migración. Cada ejecución de la carga de ARGO v1 al modelo v2 (ensayo o definitiva): permite saber qué ejecución creó cada correspondencia y cada registro legado'
 }
 
-Table migracion.correspondencia {
+Table gestion_contractual.migracion_correspondencia {
   id serial [not null, note: 'Identificador de la correspondencia']
-  lote_migracion_id integer [not null, note: 'Lote que creó la correspondencia']
+  migracion_lote_id integer [not null, note: 'Lote que creó la correspondencia']
   tabla_origen varchar(127) [not null, note: 'Tabla de ARGO v1 calificada con su esquema, por ejemplo argo.contrato_general']
   llave_origen varchar(100) [not null, note: 'Llave primaria de la fila en ARGO v1 como texto; las compuestas se separan con | (numero_contrato|vigencia)']
-  tabla_destino varchar(63) [not null, note: 'Tabla del esquema gestion_contractual donde quedó la fila']
+  tabla_destino varchar(63) [not null, note: 'Tabla del modelo v2 donde quedó la fila']
   id_destino integer [not null, note: 'id de la fila en tabla_destino. Sin FK física porque apunta a varias tablas']
   contrato_general_id integer [note: 'Contrato v2 al que pertenece la fila migrada, para consultar todo lo migrado de un contrato']
   observacion varchar(500) [note: 'Observación de la carga, por ejemplo la regla de transformación aplicada']
@@ -48,21 +48,21 @@ Table migracion.correspondencia {
   fecha_modificacion timestamp [not null, default: `now()`, note: 'Fecha de la última modificación del registro']
 
   indexes {
-    id [pk, name: 'pk_correspondencia']
-    (tabla_origen, llave_origen, tabla_destino) [unique, name: 'uq_tabla_origen_llave_origen_tabla_destino_correspondencia']
-    lote_migracion_id [name: 'idx_correspondencia_lote_migracion_id']
-    (tabla_destino, id_destino) [name: 'idx_correspondencia_tabla_destino_id_destino']
-    contrato_general_id [name: 'idx_correspondencia_contrato_general_id']
+    id [pk, name: 'pk_migracion_correspondencia']
+    (tabla_origen, llave_origen, tabla_destino) [unique, name: 'uq_llave_origen_migracion_correspondencia']
+    migracion_lote_id [name: 'idx_migracion_correspondencia_migracion_lote_id']
+    (tabla_destino, id_destino) [name: 'idx_migracion_correspondencia_tabla_destino_id_destino']
+    contrato_general_id [name: 'idx_migracion_correspondencia_contrato_general_id']
   }
 
   checks {
-    `tabla_destino IN ('contrato_general', 'estado_contrato', 'supervisor_contrato', 'ordenador_contrato', 'contrato_arrendamiento', 'convenio', 'especificacion_tecnica', 'disponibilidad_presupuestal', 'registro_presupuestal', 'poliza', 'estado_poliza', 'amparo_poliza', 'documento_contrato', 'acta_inicio')` [name: 'ck_tabla_destino_correspondencia']
+    `tabla_destino IN ('contrato_general', 'estado_contrato', 'supervisor_contrato', 'ordenador_contrato', 'contrato_arrendamiento', 'convenio', 'especificacion_tecnica', 'disponibilidad_presupuestal', 'registro_presupuestal', 'poliza', 'estado_poliza', 'amparo_poliza', 'documento_contrato', 'acta_inicio')` [name: 'ck_tabla_destino_migracion_correspondencia']
   }
 
-  Note: 'Trazabilidad entre la llave de cada fila migrada de ARGO v1 y el id que recibió en el modelo v2'
+  Note: 'Apoyo a la migración. Relación entre la llave de cada fila migrada de ARGO v1 y el id que recibió en el modelo v2'
 }
 
-Table migracion.homologacion {
+Table gestion_contractual.migracion_homologacion {
   id serial [not null, note: 'Identificador de la homologación']
   tabla_origen varchar(127) [not null, note: 'Tabla o columna de ARGO v1 de donde sale el valor, por ejemplo argo.parametros o argo.contrato_general.sede_solicitante']
   valor_origen varchar(100) [not null, note: 'Valor o id en ARGO v1, como texto']
@@ -76,19 +76,19 @@ Table migracion.homologacion {
   fecha_modificacion timestamp [not null, default: `now()`, note: 'Fecha de la última modificación del registro']
 
   indexes {
-    id [pk, name: 'pk_homologacion']
-    (tabla_origen, valor_origen, columna_destino) [unique, name: 'uq_tabla_origen_valor_origen_columna_destino_homologacion']
-    columna_destino [name: 'idx_homologacion_columna_destino']
+    id [pk, name: 'pk_migracion_homologacion']
+    (tabla_origen, valor_origen, columna_destino) [unique, name: 'uq_valor_origen_migracion_homologacion']
+    columna_destino [name: 'idx_migracion_homologacion_columna_destino']
   }
 
-  Note: 'Equivalencia entre un valor de ARGO v1 y el id que le corresponde en el modelo v2 (Parámetros CRUD u OIKOS)'
+  Note: 'Apoyo a la migración. Equivalencia entre un valor de ARGO v1 y el id que le corresponde en el modelo v2 (Parámetros CRUD u OIKOS)'
 }
 
-Table migracion.registro_legado {
+Table gestion_contractual.migracion_registro_legado {
   id serial [not null, note: 'Identificador del registro legado']
-  lote_migracion_id integer [not null, note: 'Lote que guardó el registro']
+  migracion_lote_id integer [not null, note: 'Lote que guardó el registro']
   tabla_origen varchar(127) [not null, note: 'Tabla de ARGO v1 calificada con su esquema']
-  llave_origen varchar(100) [not null, note: 'Llave primaria de la fila en ARGO v1 como texto (mismo formato que correspondencia.llave_origen)']
+  llave_origen varchar(100) [not null, note: 'Llave primaria de la fila en ARGO v1 como texto (mismo formato que migracion_correspondencia.llave_origen)']
   contrato_general_id integer [note: 'Contrato v2 relacionado; nulo para catálogos y huérfanos']
   motivo varchar(30) [not null, note: 'Por qué no pasó completo: SIN_CORRESPONDENCIA, REGISTRO_ADICIONAL, PERDIDA_PRECISION, EXCEDE_LONGITUD, HUERFANO, DUPLICADO o CATALOGO_LEGADO']
   columnas varchar(500) [note: 'Columnas afectadas, separadas por coma; nulo = fila completa']
@@ -98,18 +98,18 @@ Table migracion.registro_legado {
   fecha_modificacion timestamp [not null, default: `now()`, note: 'Fecha de la última modificación del registro']
 
   indexes {
-    id [pk, name: 'pk_registro_legado']
-    (tabla_origen, llave_origen, motivo) [unique, name: 'uq_tabla_origen_llave_origen_motivo_registro_legado']
-    lote_migracion_id [name: 'idx_registro_legado_lote_migracion_id']
-    (tabla_origen, llave_origen) [name: 'idx_registro_legado_tabla_origen_llave_origen']
-    contrato_general_id [name: 'idx_registro_legado_contrato_general_id']
+    id [pk, name: 'pk_migracion_registro_legado']
+    (tabla_origen, llave_origen, motivo) [unique, name: 'uq_llave_origen_migracion_registro_legado']
+    migracion_lote_id [name: 'idx_migracion_registro_legado_migracion_lote_id']
+    (tabla_origen, llave_origen) [name: 'idx_migracion_registro_legado_tabla_origen_llave_origen']
+    contrato_general_id [name: 'idx_migracion_registro_legado_contrato_general_id']
   }
 
   checks {
-    `motivo IN ('SIN_CORRESPONDENCIA', 'REGISTRO_ADICIONAL', 'PERDIDA_PRECISION', 'EXCEDE_LONGITUD', 'HUERFANO', 'DUPLICADO', 'CATALOGO_LEGADO')` [name: 'ck_motivo_registro_legado']
+    `motivo IN ('SIN_CORRESPONDENCIA', 'REGISTRO_ADICIONAL', 'PERDIDA_PRECISION', 'EXCEDE_LONGITUD', 'HUERFANO', 'DUPLICADO', 'CATALOGO_LEGADO')` [name: 'ck_motivo_migracion_registro_legado']
   }
 
-  Note: 'Datos de ARGO v1 sin correspondencia en el modelo v2: la fila completa en JSON y el motivo. Contiene datos personales: retención y acceso por validar con el DBA'
+  Note: 'Apoyo a la migración. Solo los datos de ARGO v1 que no caben en el modelo v2: la fila completa en JSON y el motivo. Contiene datos personales: retención y acceso por validar con el DBA'
 }
 
 Table gestion_contractual.contrato_general [headercolor: #7f8c8d] {
@@ -117,8 +117,7 @@ Table gestion_contractual.contrato_general [headercolor: #7f8c8d] {
   Note: 'Tabla del modelo v2 (solo referencia; no se crea desde este DBML)'
 }
 
-Ref fk_correspondencia_lote_migracion: migracion.correspondencia.lote_migracion_id > migracion.lote_migracion.id
-Ref fk_registro_legado_lote_migracion: migracion.registro_legado.lote_migracion_id > migracion.lote_migracion.id
-// FK condicionadas: solo si ambos esquemas están en la misma BD (ver bloque DO al final del DDL)
-Ref fk_correspondencia_contrato_general: migracion.correspondencia.contrato_general_id > gestion_contractual.contrato_general.id
-Ref fk_registro_legado_contrato_general: migracion.registro_legado.contrato_general_id > gestion_contractual.contrato_general.id
+Ref fk_migracion_correspondencia_migracion_lote: gestion_contractual.migracion_correspondencia.migracion_lote_id > gestion_contractual.migracion_lote.id
+Ref fk_migracion_registro_legado_migracion_lote: gestion_contractual.migracion_registro_legado.migracion_lote_id > gestion_contractual.migracion_lote.id
+Ref fk_migracion_correspondencia_contrato_general: gestion_contractual.migracion_correspondencia.contrato_general_id > gestion_contractual.contrato_general.id
+Ref fk_migracion_registro_legado_contrato_general: gestion_contractual.migracion_registro_legado.contrato_general_id > gestion_contractual.contrato_general.id
