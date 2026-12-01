@@ -28,7 +28,7 @@ ORIGEN_V1 = {
         "tabla_origen": "argo.parametros, argo.estado_contrato, argo.tipo_contrato, argo.cargo_supervisor_temporal, argo.ordenadores; columnas de texto o código de argo.contrato_general (sede_solicitante, dependencia_solicitante, unidad_ejecutora, vigencia)",
         "valor_origen": "id o valor en v1 (parametros.id_parametro, estado_contrato.id, texto de sede o dependencia…)",
         "descripcion_origen": "parametros.descripcion, estado_contrato.nombre_estado, tipo_contrato.tipo_contrato…",
-        "columna_destino": "Columna *_id de v2 (27 hacia Parámetros CRUD; sede y dependencia solicitante legado hacia OIKOS)",
+        "columna_destino": "Columna *_id de v2 (26 hacia Parámetros CRUD; sede y dependencia solicitante legado hacia OIKOS)",
         "tipo_parametro_id": "Lo define el analista",
         "valor_destino": "Lo define el analista",
     },

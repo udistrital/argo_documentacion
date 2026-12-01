@@ -2,6 +2,8 @@
 
 Estado: propuesta sin validar por el analista, el LT ni el DBA. Tipos de v1 **provisionales** hasta tener el `pg_dump --schema-only` (ver README, pendientes).
 
+**En cifras** (columnas de v1 de las 17 tablas de las secciones 1 a 15): 170 columnas · 119 con destino (37 DIRECTO, 56 TRANSF, 26 PARAM) · 32 SIN CORR · 14 DESCARTABLE · 5 POR CONFIRMAR. Una fila que agrupa varias columnas cuenta cada columna. Listado por tabla en `tablas-v1-sin-destino.md`.
+
 **Fuentes**
 - v1, columnas: diagrama DBeaver del LT (argo_documentacion#356, comentario 5875470579). Tipo = categoría del icono: `N` número, `T` texto, `F` fecha, `B` booleano.
 - v1, tipos Go y `null`: `udistrital/administrativa_amazon_api@31529276` `models/*.go` (2024-11-14).

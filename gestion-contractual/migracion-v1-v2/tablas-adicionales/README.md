@@ -2,6 +2,8 @@
 
 Diseño de las tablas que conservan la trazabilidad y la información de ARGO v1 que no tiene lugar en el modelo v2 de gestión contractual. **Propuesta: no ejecuta cambios en ninguna base de datos.** El DDL se validó solo en un contenedor local `postgres:14`.
 
+**En cifras:** 17 tablas de ARGO v1 comparadas, 170 columnas: 119 con destino en v2 (37 directo, 56 con transformación, 26 vía Parámetros), 32 sin destino, 14 descartables y 5 por confirmar. Ver `tablas-v1-sin-destino.md`.
+
 **Estado:** pendiente de validación funcional (analista) y técnica (LT y DBA). Los tipos de ARGO v1 son provisionales hasta tener el `pg_dump --schema-only`.
 
 ## Propuesta en una tabla
@@ -12,7 +14,7 @@ Esquema `migracion` (propuesto), en la misma BD que `gestion_contractual`.
 |---|---|---|---|
 | `lote_migracion` | Cada ejecución de la carga (ensayo o definitiva) | Scripts de carga | Auditoría y reversión por lote |
 | `correspondencia` | Llave v1 ↔ `id` v2 de cada fila migrada | PK v1 (en contrato: `numero_contrato\|vigencia`) | Las 14 tablas v2 |
-| `homologacion` | Valor v1 → id en Parámetros CRUD u OIKOS | `argo.parametros`, `estado_contrato`, `tipo_contrato`, textos de sede y dependencia… | 27 columnas `*_id` de v2 y los `*_legado_id` de sede y dependencia |
+| `homologacion` | Valor v1 → id en Parámetros CRUD u OIKOS | `argo.parametros`, `estado_contrato`, `tipo_contrato`, textos de sede y dependencia… | 26 columnas `*_id` de v2 y los `*_legado_id` de sede y dependencia |
 | `registro_legado` | Fila v1 completa (`jsonb`) de lo que no tiene destino, con motivo | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino, truncados, huérfanos | Consulta y auditoría |
 
 ### Trazabilidad: por qué una tabla de correspondencia
@@ -33,7 +35,8 @@ Las columnas `*_legado` que v2 ya tiene (`usuario_legado`, `sede_legado`, `cargo
 | `modelo-migracion.dbml` | Modelo en DBML (fuente para dbdiagram.io). Idéntico al DDL |
 | `ddl/tablas-adicionales.sql` | DDL propuesto con `COMMENT ON`. Las FK hacia `gestion_contractual` van en un bloque condicionado al final |
 | `diccionario-datos.md` | Tabla, columna, tipo, nulo, default, restricción, descripción y origen en ARGO v1 |
-| `matriz-correspondencia.md` | Columna a columna, 16 tablas v1 → v2: tipos, regla y clase (DIRECTO, TRANSF, PARAM, SIN CORR, DESCARTABLE, POR CONFIRMAR) |
+| `tablas-v1-sin-destino.md` | **Listado de las tablas de ARGO v1 que no pasan completas a v2**, con su destino propuesto, y las que sí pasan |
+| `matriz-correspondencia.md` | Columna a columna, 17 tablas v1 → v2: tipos, regla y clase (DIRECTO, TRANSF, PARAM, SIN CORR, DESCARTABLE, POR CONFIRMAR) |
 | `reglas-migracion.md` | Orden de carga, transformaciones, nulos, duplicados, huérfanos, trazabilidad, decisiones para el LT, nota de datos personales para el DBA, fuera de alcance |
 | `alternativa-tablas-tipadas.md` | Alternativa sin implementar: tablas tipadas en lugar de `jsonb` |
 | `scripts/validar-local.sh` | Validación en Docker `postgres:14` (genera `evidencias/01`–`04`) |
