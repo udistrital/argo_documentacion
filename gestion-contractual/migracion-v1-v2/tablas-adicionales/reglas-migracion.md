@@ -2,18 +2,19 @@
 
 > [!IMPORTANT]
 > Documento de diseño. **No ejecuta cambios en ninguna base de datos.** Las reglas sirven para escribir y revisar los scripts de carga, que son trabajo aparte.
-> Origen confirmado por el LT (daily del 01/12): ARGO v1 en producción (esquemas `argo` y `administrativa`). Los módulos que entran siguen **por confirmar** (README, pendientes).
-> Las tablas `migracion_*` van en el esquema `gestion_contractual` y guardan solo los registros de v1 que no caben en v2; la relación con el contrato v2 queda en `migracion_correspondencia`.
+> Origen confirmado por el LT (02/12): ARGO v1. La referencia de estructura es el **ambiente de pruebas de ARGO v1**, igual en estructura a producción (esquemas `argo` y `administrativa`). El modelo NestJS anterior queda descartado.
+> Las tablas `migracion_*` van en el esquema `gestion_contractual` y guardan solo los registros de v1 que no caben en v2; la relación con el contrato v2 queda en `migracion_correspondencia`. Las tablas las valida el LT.
+> **Cómo se ejecuta:** no habrá copia de datos de producción. La migración se arma y se prueba en el ambiente de pruebas, y el equipo de infraestructura la ejecuta en producción. Se trabajará entre comienzos y mediados de enero de 2027, con el equipo del profe Jorge (calidad de datos).
 
 ## 1. Prerrequisitos
 
 | # | Prerrequisito | Responsable |
 |---|---|---|
-| P1 | `pg_dump --schema-only` de las tablas de contratación de ARGO v1 y conteo de filas, para reemplazar los tipos provisionales de la matriz | DBA |
+| P1 | `pg_dump --schema-only` (solo estructura) de los esquemas `argo` y `administrativa` del ambiente de pruebas de ARGO v1. Es insumo de la etapa de scripts de carga: con él se reemplazan los tipos provisionales de la matriz y se ajustan los controles de longitud y nulos (§5) | Equipo de la migración |
 | P2 | Esquema `gestion_contractual` creado con el DDL de develop y, en el mismo esquema, las tablas `migracion_*` creadas con `ddl/tablas-adicionales.sql` (en una sola transacción) | DBA |
 | P3 | `migracion_homologacion` completa: ningún valor de v1 presente en los datos queda sin `valor_destino` | Analista |
-| P4 | Respaldo de la BD destino y ensayo completo en una BD descartable antes de la carga definitiva | DBA |
-| P5 | Ventana sin escrituras en ARGO v1 durante la extracción definitiva | LT y DBA |
+| P4 | Ensayo completo en el ambiente de pruebas antes de pasar a producción (no hay copia de datos de producción) | Equipo de la migración y equipo del profe Jorge |
+| P5 | Respaldo de la BD destino y ventana sin escrituras en ARGO v1 durante la ejecución en producción | Infraestructura y DBA |
 
 ## 2. Orden de carga
 
@@ -30,7 +31,7 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | 6 | `disponibilidad_presupuestal` y después `registro_presupuestal` | `contrato_disponibilidad`, `registro_presupuestal_disponibilidad` | 2 |
 | 7 | `poliza`, después `amparo_poliza` desde `amparo_poliza` v1 y por último desde `amparo_contrato` | `poliza`, `amparo_poliza`, `amparo_contrato` | 2 |
 | 8 | `acta_inicio` | `acta_inicio` | 2 |
-| 9 | `migracion_registro_legado` con todo lo que no tuvo destino (§4) | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino | 2–8 |
+| 9 | `migracion_registro_legado` con todo lo que no tuvo destino (§4), incluidas las novedades | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino; `adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado` y demás tablas de novedades | 2–8 |
 | 10 | Verificación final (§7) y lote `FINALIZADO` | — | 9 |
 
 ## 3. Transformaciones transversales
@@ -77,7 +78,7 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | Monto con más de 13 dígitos enteros | Bloquea |
 | Texto de identificación más largo que su destino | Bloquea |
 
-## 6. Decisiones para el LT
+## 6. Decisiones pendientes
 
 ### 6.1 `amparo_id` nulo (sin decidir)
 
@@ -88,11 +89,18 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | **A.** No cargar | La fila va a `migracion_registro_legado` (`HUERFANO`) y no aparece en v2 | No inventa información; v2 queda limpio | La póliza migrada queda con menos amparos de los que tenía en v1 |
 | **B.** Homologar a "sin clasificar" | `migracion_homologacion` (`valor_origen = 'NULL'`, `columna_destino = 'amparo_poliza.amparo_id'`) → un parámetro "Sin clasificar" del tipo 118, que habría que crear en Parámetros CRUD | La póliza conserva todos sus amparos en v2 | Crea un parámetro que no es de negocio; las pantallas y la minuta lo mostrarían |
 
-### 6.2 Otras
-- Usuario técnico de migración para los `usuario_id NOT NULL` (§3).
-- Información sin correspondencia: `jsonb` en `migracion_registro_legado` (propuesta) o tablas tipadas (`alternativa-tablas-tipadas.md`).
-- Tablas permanentes o temporales.
-- Si alguna tabla del listado (`tablas-v1-sin-destino.md`), como `lugar_ejecucion`, se debe consultar desde Argo v2: en ese caso conviene una tabla propia y no el JSON.
+### 6.2 Pendiente de validar con el DBA
+
+Por decisión del LT (02/12), estos puntos los decide el DBA:
+
+| Tema | Propuesta actual | Alternativa |
+|---|---|---|
+| Formato de lo que no cabe en v2 | JSON (`jsonb`) en `migracion_registro_legado` | Tablas propias tipadas (`alternativa-tablas-tipadas.md`) |
+| Permanencia y retención | Dejar las tablas `migracion_*` después de la migración, con un plazo de retención definido (tienen datos personales de v1) | Borrarlas al terminar, tras la validación |
+| Usuario técnico | Usar el id de un usuario "migración" en los `usuario_id NOT NULL` (`estado_contrato`, `estado_poliza`) y guardar el login de v1 en `migracion_registro_legado` | Otra regla que defina el DBA |
+| Permisos | La aplicación sin acceso a las tablas `migracion_*`; escritura solo para el usuario que ejecuta la migración; lectura para un rol de auditoría (§9) | Lectura de `migracion_correspondencia` para un servicio que la necesite |
+
+La validación de las tablas la hace el LT.
 
 ## 7. Verificación final (paso 10)
 
@@ -130,7 +138,7 @@ SELECT 'conservado', tabla_origen, llave_origen, motivo FROM migracion_registro_
 
 ## 10. Reversión
 
-- Antes de la salida a producción, la reversión es restaurar el respaldo (P4) o recrear la BD de ensayo. No se hacen `DELETE` físicos.
+- En el ambiente de pruebas, la reversión es recrear la BD de ensayo; en producción, restaurar el respaldo (P5). No se hacen `DELETE` físicos.
 - El lote se marca `REVERTIDO`. Una carga nueva crea un lote nuevo sobre una BD restaurada.
 
 ## 11. Desviaciones de los lineamientos OAS
@@ -149,6 +157,7 @@ Fuera de las tablas nuevas: el modelo v2 ya usa `varchar` sin longitud en textos
 ## 12. Fuera de alcance
 
 - Los scripts DML de carga y su ejecución (son trabajo aparte; esta issue solo define las reglas).
-- Novedades (`adicion`, `suspension`, `cesion`, `cambio_supervisor`, `terminacion_anticipada`…), órdenes de compra y servicios, y necesidades (incluida `especificacion_tecnica` v1, salvo que el LT diga lo contrario).
-- `contrato_cancelado`, `contrato_liquidado`, `idexud_*`, `contrato_cps`, `contrato` y `estudio_documento_pre*`, hasta que se confirme si entran.
+- Novedades en el modelo v2 (`adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado`, `cambio_supervisor`, `terminacion_anticipada`…): son postcontractuales y quedan fuera del modelo por ahora (LT, 02/12). En la migración sus filas sí se guardan en `migracion_registro_legado` (paso 9). Se validan después con el área funcional y con producción.
+- Órdenes de compra y servicios, y necesidades (incluida `especificacion_tecnica` v1, salvo que el LT diga lo contrario).
+- `contrato_liquidado`, `idexud_*`, `contrato_cps`, `contrato` y `estudio_documento_pre*`, hasta que se confirme si entran.
 - `documento_contrato`: v1 no tiene una tabla equivalente para los documentos del contrato.

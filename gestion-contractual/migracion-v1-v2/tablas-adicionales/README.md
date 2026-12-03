@@ -4,7 +4,9 @@ Qué información de ARGO v1 no tiene lugar en el modelo v2 de gestión contract
 
 **En cifras:** 17 tablas de ARGO v1 comparadas, 170 columnas: 119 con destino en v2 (37 directo, 56 con transformación, 26 vía Parámetros), 32 sin destino, 14 descartables y 5 por confirmar.
 
-**Estado:** origen confirmado por el LT (ARGO v1 en producción). Pendiente de validación funcional (analista) y técnica (LT y DBA). Los tipos de ARGO v1 son provisionales hasta tener el `pg_dump --schema-only`.
+**Estado:** origen confirmado por el LT: ARGO v1, con el ambiente de pruebas de v1 como referencia de estructura (igual a producción); el modelo NestJS anterior queda descartado. Las tablas las valida el LT; los puntos de la sección 3 los decide el DBA. Los tipos de ARGO v1 son provisionales hasta el `pg_dump --schema-only`, que es insumo de la etapa de scripts de carga.
+
+**Cómo se ejecuta la migración:** no habrá copia de datos de producción. Se arma y se prueba en el ambiente de pruebas, y el equipo de infraestructura la ejecuta en producción. Se trabajará entre comienzos y mediados de enero de 2027, con el equipo del profe Jorge (calidad de datos).
 
 ## 1. Tablas de v1 que no pasan completas
 
@@ -12,7 +14,7 @@ El listado completo, con el destino propuesto de cada una y las tablas que sí p
 
 | Tabla v1 | Columnas sin destino | Destino propuesto |
 |---|---|---|
-| `lugar_ejecucion` | 5 de 5 | `migracion_registro_legado` (o tabla propia si se debe consultar desde Argo v2) |
+| `lugar_ejecucion` | 5 de 5 | `migracion_registro_legado` (ya no se usa en el formulario de registro) |
 | `ordenadores` (desconectada en v1) | 6 de 11 | `migracion_registro_legado` |
 | `ordenador_gasto` | 4 de 4 | `migracion_registro_legado` |
 | `supervisor_contrato` (maestro v1) | 6 de 12 | `migracion_registro_legado` |
@@ -21,6 +23,8 @@ El listado completo, con el destino propuesto de cada una y las tablas que sí p
 | `amparo_contrato` | 1 de 6 | `migracion_registro_legado` |
 | `convenio` | 11 descartables de 14 | Se descarta (por confirmar) |
 | `especificacion_tecnica` | 4 de 7 | Módulo fuera de alcance |
+
+**Novedades** (`adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado` y demás): son postcontractuales y quedan fuera del modelo v2 por ahora (LT, 02/12). En la migración sus filas van completas a `migracion_registro_legado`. Se validan después con el área funcional y con producción.
 
 ## 2. Tablas de apoyo a la migración
 
@@ -36,6 +40,17 @@ Van en el mismo esquema del modelo (`gestion_contractual`), con el prefijo `migr
 Diagrama: [`evidencias/05-diagrama-tablas-adicionales.png`](evidencias/05-diagrama-tablas-adicionales.png).
 
 Las columnas `*_legado` que v2 ya tiene (`usuario_legado`, `sede_legado`, `cargo_legado`, `ordenador_argo_id`…) se usan tal como están. No se agregan columnas nuevas a las tablas del modelo v2.
+
+## 3. Pendiente de validar con el DBA
+
+Por decisión del LT, estos puntos los decide el DBA (detalle en `reglas-migracion.md` §6.2 y §9):
+
+| Tema | Propuesta actual |
+|---|---|
+| Formato de lo que no cabe en v2 | JSON en `migracion_registro_legado`; alternativa: tablas propias (`alternativa-tablas-tipadas.md`) |
+| Permanencia y retención | Dejar las tablas `migracion_*` con un plazo de retención definido (tienen datos personales de v1) |
+| Usuario técnico | Id de un usuario "migración" en los `usuario_id NOT NULL`; el login de v1 queda en `migracion_registro_legado` |
+| Permisos | La aplicación sin acceso a las tablas `migracion_*`; escritura solo para quien ejecuta la migración; lectura para auditoría |
 
 ## Archivos
 
@@ -79,9 +94,9 @@ scripts/validar-local.sh /tmp/gc_v2.sql <ruta>/node_modules/.bin/dbml2sql   # @d
 
 ## Pendientes
 
-1. Módulos que entran: novedades, órdenes de compra y necesidades (LT).
-2. Si alguna tabla del listado, como `lugar_ejecucion`, se debe consultar desde Argo v2 (LT): en ese caso conviene una tabla propia y no el JSON.
-3. Estado de la BD nueva del modelo v2 y `pg_dump --schema-only` de las tablas de contratación de ARGO v1 con conteo de filas (DBA).
-4. Decisiones del LT: tablas permanentes, usuario técnico para `usuario_id`, `amparo_id` nulo (opciones en `reglas-migracion.md` §6.1).
-5. Preguntas para el analista: `numero_contrato` v1 → `consecutivo_elaboracion` o `numero_contrato`; destino de `ordenador_gasto`; significado del `estado` booleano.
-6. Validación funcional (analista) y técnica (LT, DBA y equipo del profe Jorge).
+1. Decisiones del DBA (sección 3).
+2. Amparos de v1 sin tipo: no cargarlos y dejarlos en `migracion_registro_legado`, o cargarlos con un tipo nuevo "Sin clasificar" (`reglas-migracion.md` §6.1).
+3. Preguntas para el analista: `numero_contrato` v1 → `consecutivo_elaboracion` o `numero_contrato`; qué guarda `ordenador_gasto`; significado del `estado` booleano.
+4. Órdenes de compra y necesidades: confirmar que quedan fuera.
+5. Validación de las tablas por el LT y de la estrategia con el DBA y el equipo del profe Jorge.
+6. Etapa de scripts de carga (enero de 2027): con el `pg_dump --schema-only` del ambiente de pruebas de v1, cerrar los tipos de la matriz y armar y probar los scripts en pruebas.

@@ -1,6 +1,6 @@
 # Matriz de correspondencia ARGO v1 → modelo v2 — #421
 
-Estado: propuesta sin validar por el analista, el LT ni el DBA. Tipos de v1 **provisionales** hasta tener el `pg_dump --schema-only` (ver README, pendientes).
+Estado: propuesta sin validar por el analista, el LT ni el DBA. Tipos de v1 **provisionales** hasta el `pg_dump --schema-only` del ambiente de pruebas de ARGO v1, insumo de la etapa de scripts de carga.
 
 **En cifras** (columnas de v1 de las 17 tablas de las secciones 1 a 15): 170 columnas · 119 con destino (37 DIRECTO, 56 TRANSF, 26 PARAM) · 32 SIN CORR · 14 DESCARTABLE · 5 POR CONFIRMAR. Una fila que agrupa varias columnas cuenta cada columna. Listado por tabla en `tablas-v1-sin-destino.md`.
 
@@ -241,12 +241,12 @@ En v1 cuelga de `solicitud_necesidad`, no del contrato. Solo se llega al contrat
 
 Recomendación: dejarla fuera (es del módulo de necesidades) salvo que el LT diga lo contrario.
 
-## 16. Tablas de v1 fuera de la matriz (alcance por confirmar)
+## 16. Tablas de v1 fuera de la matriz
 
 | Tablas v1 | Motivo |
 |---|---|
-| adicion, reduccion, suspension, cesion, cambio_supervisor, terminacion_anticipada, anulacion, modificacion_contractual, novedad_contractual, novedad_postcontractual | Novedades: fuera de alcance según #356 (respuesta 3) |
-| contrato_cancelado, contrato_liquidado | Sin destino en v2. Si entran: cancelado → `estado_contrato` + RL; liquidado → RL |
+| adicion, reduccion, suspension, cesion, contrato_cancelado, cambio_supervisor, terminacion_anticipada, anulacion, modificacion_contractual, novedad_contractual, novedad_postcontractual | Novedades: fuera del modelo v2 por decisión del LT (02/12); sus filas van completas a RL. Se validan después con el área funcional y con producción |
+| contrato_liquidado | Sin destino en v2; si entra → RL (por confirmar) |
 | contrato, contrato_cps, idexud_proyecto, idexud_entidad, estudio_documento_pre* | Sin destino claro; si entran → RL |
 | orden, item_contrato, servicio_contrato | Módulo de órdenes de compra y servicios |
 | solicitud_necesidad y sus tablas hijas, marco_legal*, requisito_minimo | Módulo de necesidades |
