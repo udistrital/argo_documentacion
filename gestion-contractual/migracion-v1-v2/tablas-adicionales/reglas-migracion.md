@@ -31,7 +31,7 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | 6 | `disponibilidad_presupuestal` y después `registro_presupuestal` | `contrato_disponibilidad`, `registro_presupuestal_disponibilidad` | 2 |
 | 7 | `poliza`, después `amparo_poliza` desde `amparo_poliza` v1 y por último desde `amparo_contrato` | `poliza`, `amparo_poliza`, `amparo_contrato` | 2 |
 | 8 | `acta_inicio` | `acta_inicio` | 2 |
-| 9 | `migracion_registro_legado` con todo lo que no tuvo destino (§4), incluidas las novedades | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino; `adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado` y demás tablas de novedades | 2–8 |
+| 9 | `migracion_registro_legado` con todo lo que no tuvo destino (§4), incluidas las novedades y, mientras se confirma si entran, las órdenes de compra y las necesidades (§6.5) | `lugar_ejecucion`, maestros, filas adicionales, columnas sin destino; `adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado` y demás tablas de novedades | 2–8 |
 | 10 | Verificación final (§7) y lote `FINALIZADO` | — | 9 |
 
 ## 3. Transformaciones transversales
@@ -115,6 +115,10 @@ Por decisión del LT (02/12), estos puntos los decide el DBA:
 
 `pg_dump --schema-only` de los esquemas `argo` y `administrativa` del ambiente de pruebas de ARGO v1 (solo estructura, sin datos; P1). Con los tipos y longitudes reales se reemplazan los tipos provisionales de la matriz y se ajustan los controles de §5: dónde se cortarían textos, dónde fallarían montos o nulos obligatorios.
 
+### 6.5 Órdenes de compra y necesidades
+
+**Órdenes de compra y necesidades:** confirmar con el LT si entran a la migración. Mientras tanto, sus datos se guardan completos en `migracion_registro_legado`, como las novedades.
+
 ## 7. Verificación final (paso 10)
 
 - Por cada tabla v1 de la matriz: filas v1 = filas en `migracion_correspondencia` + filas en `migracion_registro_legado` (motivos `HUERFANO`, `DUPLICADO`, `REGISTRO_ADICIONAL`) + filas excluidas por regla documentada.
@@ -171,6 +175,6 @@ Fuera de las tablas nuevas: el modelo v2 ya usa `varchar` sin longitud en textos
 
 - Los scripts DML de carga y su ejecución (son trabajo aparte; esta issue solo define las reglas).
 - Novedades en el modelo v2 (`adicion`, `reduccion`, `suspension`, `cesion`, `contrato_cancelado`, `cambio_supervisor`, `terminacion_anticipada`…): son postcontractuales y quedan fuera del modelo por ahora (LT, 02/12). En la migración sus filas sí se guardan en `migracion_registro_legado` (paso 9). Se validan después con el área funcional y con producción.
-- Órdenes de compra y servicios, y necesidades (incluida `especificacion_tecnica` v1, salvo que el LT diga lo contrario).
+- Órdenes de compra y servicios, y necesidades (incluida `especificacion_tecnica` v1): por confirmar con el LT si entran (§6.5). Mientras tanto, sus datos se guardan completos en `migracion_registro_legado`.
 - `contrato_liquidado`, `idexud_*`, `contrato_cps`, `contrato` y `estudio_documento_pre*`, hasta que se confirme si entran.
 - `documento_contrato`: v1 no tiene una tabla equivalente para los documentos del contrato.

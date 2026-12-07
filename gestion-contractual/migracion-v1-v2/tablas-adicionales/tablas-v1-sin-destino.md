@@ -42,7 +42,9 @@ Como funcionaba en v1 (según Juan): las adiciones se registraban como contratos
 | `novedad_contractual` | Registro general de novedades del contrato | `migracion_registro_legado` |
 | `novedad_postcontractual` | Novedades postcontractuales (plazo, valor, póliza) | `migracion_registro_legado` |
 
-## Otros módulos fuera de alcance (pendiente de confirmar con el LT)
+## Órdenes de compra, necesidades y otros
+
+**Órdenes de compra y necesidades:** confirmar con el LT si entran a la migración. Mientras tanto, sus datos se guardan completos en `migracion_registro_legado`, como las novedades.
 
 | Módulo | Tablas v1 | Motivo |
 |---|---|---|

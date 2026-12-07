@@ -56,6 +56,7 @@ Estos puntos no cambian las tablas: definen cómo se cargan los datos. Se resuel
 | Usuario técnico | Propuesta: id de un usuario "migración" donde v2 exige `usuario_id`; el login de v1 queda en `migracion_registro_legado` | DBA |
 | Permisos | Propuesta: la aplicación sin acceso a las tablas `migracion_*`; escritura solo para quien ejecuta la migración; lectura para auditoría | DBA |
 | Estructura real de v1 | `pg_dump --schema-only` del ambiente de pruebas de v1 (solo estructura, sin datos) para fijar tipos y longitudes y ver dónde se cortarían datos o fallarían registros | Equipo de la migración |
+| Órdenes de compra y necesidades | Confirmar con el LT si entran a la migración. Mientras tanto, sus datos se guardan completos en `migracion_registro_legado`, como las novedades | LT |
 
 ## Archivos
 
