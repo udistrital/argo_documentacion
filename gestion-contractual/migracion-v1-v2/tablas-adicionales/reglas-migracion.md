@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > Documento de diseño. **No ejecuta cambios en ninguna base de datos.** Las reglas sirven para escribir y revisar los scripts de carga, que son trabajo aparte.
 > Origen confirmado por el LT (02/12): ARGO v1. La referencia de estructura es el **ambiente de pruebas de ARGO v1**, igual en estructura a producción (esquemas `argo` y `administrativa`). El modelo NestJS anterior queda descartado.
-> Las tablas `migracion_*` van en el esquema `gestion_contractual` y guardan solo los registros de v1 que no caben en v2; la relación con el contrato v2 queda en `migracion_correspondencia`. Las tablas las valida el LT.
+> Las tablas `migracion_*` van en el esquema `gestion_contractual` y guardan solo los registros de v1 que no caben en v2; la relación con el contrato v2 queda en `migracion_correspondencia`. Las tablas las valida el LT. Lo que sigue abierto son reglas de carga (§6), no tablas.
 > **Cómo se ejecuta:** no habrá copia de datos de producción. La migración se arma y se prueba en el ambiente de pruebas, y el equipo de infraestructura la ejecuta en producción. Se trabajará entre comienzos y mediados de enero de 2027, con el equipo del profe Jorge (calidad de datos).
 
 ## 1. Prerrequisitos
@@ -78,9 +78,19 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | Monto con más de 13 dígitos enteros | Bloquea |
 | Texto de identificación más largo que su destino | Bloquea |
 
-## 6. Decisiones pendientes
+## 6. Para la etapa de scripts de carga
 
-### 6.1 `amparo_id` nulo (sin decidir)
+Estos puntos no cambian las tablas: definen cómo se cargan los datos. No bloquean el diseño de la #421 y se resuelven en la etapa de scripts de carga (enero de 2027), con el DBA y el equipo del profe Jorge.
+
+### 6.1 Preguntas al analista
+
+| Pregunta | Contexto | Afecta |
+|---|---|---|
+| El `numero_contrato` de v1, ¿va a `consecutivo_elaboracion` o a `numero_contrato`? | En v1 el número oficial parece ser `contrato_suscrito.numero_contrato_suscrito`, no el de `contrato_general` | Paso 2 y matriz §1–§2 |
+| ¿Qué guarda `contrato_general.ordenador_gasto`? | Es texto: puede ser el nombre, el documento o el id de otra tabla (`ordenadores` u `ordenador_gasto`) | Paso 3 y matriz §5 |
+| El `estado` (sí/no) de las tablas de v1, ¿equivale a `activo`? | Si tiene otro significado de negocio (por ejemplo, aprobado o vigente), no se pasa directo a `activo` | §3 y matriz |
+
+### 6.2 Amparos de v1 sin tipo (decide el LT)
 
 `amparo_poliza.amparo_id` es `NOT NULL` en v2 y en v1 (`amparo_poliza.amparo`) admite nulos.
 
@@ -89,7 +99,7 @@ Cada paso registra en `migracion_correspondencia` la llave v1 y el `id` v2 cread
 | **A.** No cargar | La fila va a `migracion_registro_legado` (`HUERFANO`) y no aparece en v2 | No inventa información; v2 queda limpio | La póliza migrada queda con menos amparos de los que tenía en v1 |
 | **B.** Homologar a "sin clasificar" | `migracion_homologacion` (`valor_origen = 'NULL'`, `columna_destino = 'amparo_poliza.amparo_id'`) → un parámetro "Sin clasificar" del tipo 118, que habría que crear en Parámetros CRUD | La póliza conserva todos sus amparos en v2 | Crea un parámetro que no es de negocio; las pantallas y la minuta lo mostrarían |
 
-### 6.2 Pendiente de validar con el DBA
+### 6.3 Lo que decide el DBA
 
 Por decisión del LT (02/12), estos puntos los decide el DBA:
 
@@ -100,7 +110,10 @@ Por decisión del LT (02/12), estos puntos los decide el DBA:
 | Usuario técnico | Usar el id de un usuario "migración" en los `usuario_id NOT NULL` (`estado_contrato`, `estado_poliza`) y guardar el login de v1 en `migracion_registro_legado` | Otra regla que defina el DBA |
 | Permisos | La aplicación sin acceso a las tablas `migracion_*`; escritura solo para el usuario que ejecuta la migración; lectura para un rol de auditoría (§9) | Lectura de `migracion_correspondencia` para un servicio que la necesite |
 
-La validación de las tablas la hace el LT.
+
+### 6.4 Estructura real de v1
+
+`pg_dump --schema-only` de los esquemas `argo` y `administrativa` del ambiente de pruebas de ARGO v1 (solo estructura, sin datos; P1). Con los tipos y longitudes reales se reemplazan los tipos provisionales de la matriz y se ajustan los controles de §5: dónde se cortarían textos, dónde fallarían montos o nulos obligatorios.
 
 ## 7. Verificación final (paso 10)
 

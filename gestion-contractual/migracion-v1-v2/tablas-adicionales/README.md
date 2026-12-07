@@ -4,7 +4,7 @@ Qué información de ARGO v1 no tiene lugar en el modelo v2 de gestión contract
 
 **En cifras:** 17 tablas de ARGO v1 comparadas, 170 columnas: 119 con destino en v2 (37 directo, 56 con transformación, 26 vía Parámetros), 32 sin destino, 14 descartables y 5 por confirmar.
 
-**Estado:** origen confirmado por el LT: ARGO v1, con el ambiente de pruebas de v1 como referencia de estructura (igual a producción); el modelo NestJS anterior queda descartado. Las tablas las valida el LT; los puntos de la sección 3 los decide el DBA. Los tipos de ARGO v1 son provisionales hasta el `pg_dump --schema-only`, que es insumo de la etapa de scripts de carga.
+**Estado:** origen confirmado por el LT: ARGO v1, con el ambiente de pruebas de v1 como referencia de estructura (igual a producción); el modelo NestJS anterior queda descartado. El diseño de las tablas está completo; falta la validación del LT. Lo que sigue abierto son reglas de carga, no tablas, y pasa a la etapa de scripts de carga (sección 3).
 
 **Cómo se ejecuta la migración:** no habrá copia de datos de producción. Se arma y se prueba en el ambiente de pruebas, y el equipo de infraestructura la ejecuta en producción. Se trabajará entre comienzos y mediados de enero de 2027, con el equipo del profe Jorge (calidad de datos).
 
@@ -41,16 +41,21 @@ Diagrama: [`evidencias/05-diagrama-tablas-adicionales.png`](evidencias/05-diagra
 
 Las columnas `*_legado` que v2 ya tiene (`usuario_legado`, `sede_legado`, `cargo_legado`, `ordenador_argo_id`…) se usan tal como están. No se agregan columnas nuevas a las tablas del modelo v2.
 
-## 3. Pendiente de validar con el DBA
+## 3. Para la etapa de scripts de carga
 
-Por decisión del LT, estos puntos los decide el DBA (detalle en `reglas-migracion.md` §6.2 y §9):
+Estos puntos no cambian las tablas: definen cómo se cargan los datos. Se resuelven en la etapa de scripts de carga (enero de 2027), con el DBA y el equipo del profe Jorge. Detalle en `reglas-migracion.md` §6.
 
-| Tema | Propuesta actual |
-|---|---|
-| Formato de lo que no cabe en v2 | JSON en `migracion_registro_legado`; alternativa: tablas propias (`alternativa-tablas-tipadas.md`) |
-| Permanencia y retención | Dejar las tablas `migracion_*` con un plazo de retención definido (tienen datos personales de v1) |
-| Usuario técnico | Id de un usuario "migración" en los `usuario_id NOT NULL`; el login de v1 queda en `migracion_registro_legado` |
-| Permisos | La aplicación sin acceso a las tablas `migracion_*`; escritura solo para quien ejecuta la migración; lectura para auditoría |
+| Punto | Contexto | Quién |
+|---|---|---|
+| `numero_contrato` de v1 | ¿Va a `consecutivo_elaboracion` o a `numero_contrato` en v2? En v1 el número oficial parece ser `contrato_suscrito.numero_contrato_suscrito` | Analista |
+| `ordenador_gasto` de v1 | Es texto: ¿guarda el nombre del ordenador, su documento o el id de otra tabla? De eso depende cómo se llena `ordenador_contrato` | Analista |
+| `estado` (sí/no) de v1 | ¿Significa lo mismo que `activo`, o tiene otro significado de negocio? Si es otro, no se pasa directo a `activo` | Analista |
+| Amparos de v1 sin tipo | En v2 el tipo es obligatorio. Dos caminos: no cargarlos y dejarlos en `migracion_registro_legado` (la póliza queda con menos amparos), o cargarlos con un tipo nuevo "Sin clasificar" en Parámetros (se vería en pantallas y en la minuta) | LT |
+| Formato de lo que no cabe en v2 | JSON en `migracion_registro_legado` o tablas propias (`alternativa-tablas-tipadas.md`) | DBA |
+| Permanencia y retención | Propuesta: dejar las tablas `migracion_*` con un plazo de retención, porque tienen datos personales de v1 | DBA |
+| Usuario técnico | Propuesta: id de un usuario "migración" donde v2 exige `usuario_id`; el login de v1 queda en `migracion_registro_legado` | DBA |
+| Permisos | Propuesta: la aplicación sin acceso a las tablas `migracion_*`; escritura solo para quien ejecuta la migración; lectura para auditoría | DBA |
+| Estructura real de v1 | `pg_dump --schema-only` del ambiente de pruebas de v1 (solo estructura, sin datos) para fijar tipos y longitudes y ver dónde se cortarían datos o fallarían registros | Equipo de la migración |
 
 ## Archivos
 
@@ -92,11 +97,8 @@ scripts/validar-local.sh /tmp/gc_v2.sql <ruta>/node_modules/.bin/dbml2sql   # @d
 | ARGO v1, tipos Go | `udistrital/administrativa_amazon_api@31529276` `models/*.go` (esquemas `argo`, `agora`, `administrativa`) |
 | Antecedente | udistrital/argo_documentacion#396: scripts v3 (migran el modelo NestJS, no ARGO v1) y comparación de longitudes |
 
-## Pendientes
+## Pendientes de la #421
 
-1. Decisiones del DBA (sección 3).
-2. Amparos de v1 sin tipo: no cargarlos y dejarlos en `migracion_registro_legado`, o cargarlos con un tipo nuevo "Sin clasificar" (`reglas-migracion.md` §6.1).
-3. Preguntas para el analista: `numero_contrato` v1 → `consecutivo_elaboracion` o `numero_contrato`; qué guarda `ordenador_gasto`; significado del `estado` booleano.
-4. Órdenes de compra y necesidades: confirmar que quedan fuera.
-5. Validación de las tablas por el LT y de la estrategia con el DBA y el equipo del profe Jorge.
-6. Etapa de scripts de carga (enero de 2027): con el `pg_dump --schema-only` del ambiente de pruebas de v1, cerrar los tipos de la matriz y armar y probar los scripts en pruebas.
+1. Validación y aprobación de las tablas por el LT (PR #422).
+
+Todo lo demás pasa a la etapa de scripts de carga (sección 3).

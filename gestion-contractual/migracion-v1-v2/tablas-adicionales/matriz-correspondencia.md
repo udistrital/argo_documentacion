@@ -172,7 +172,7 @@ En v1 es un maestro referenciado desde `contrato_general.supervisor`; en v2 hay 
 |---|---|---|---|---|---|
 | id (PK) | N / int | correspondencia | — | Traza | TRANSF |
 | poliza | N / fk | poliza_id · contrato_general_id | integer | vía correspondencia de §8; el contrato se toma de la póliza | TRANSF |
-| amparo | N / int null | amparo_id | **integer NOT NULL** | HOM tipo 118. Si es nulo: **decisión del LT** (opción A: no se carga y va a RL; opción B: HOM a un parámetro "sin clasificar"). Ver reglas-migracion.md §6 | PARAM · POR CONFIRMAR |
+| amparo | N / int null | amparo_id | **integer NOT NULL** | HOM tipo 118. Si es nulo: **decisión del LT** (opción A: no se carga y va a RL; opción B: HOM a un parámetro "sin clasificar"). Ver reglas-migracion.md §6.2 | PARAM · POR CONFIRMAR |
 | tipo_valor_amparo | N / int null | tipo_valor_amparo_id | integer | HOM | PARAM |
 | unidad_amparo | N / float64 | suficiencia | numeric(20,7) | Copia | TRANSF · POR CONFIRMAR (¿suficiencia o valor?) |
 | fecha_inicio | F / date null | fecha_inicio | date | Copia | DIRECTO |
