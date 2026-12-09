@@ -8,6 +8,8 @@ Qué información de ARGO v1 no tiene lugar en el modelo v2 de gestión contract
 
 **Cómo se ejecuta la migración:** no habrá copia de datos de producción. Se arma y se prueba en el ambiente de pruebas, y el equipo de infraestructura la ejecuta en producción. Se trabajará entre comienzos y mediados de enero de 2027, con el equipo del profe Jorge (calidad de datos).
 
+**Resumen para el DBA** (una página: qué pasa con cada tabla de v1, las tablas de apoyo y lo que decide el DBA): [`resumen-para-dba.md`](resumen-para-dba.md) · [`resumen-para-dba.xlsx`](resumen-para-dba.xlsx).
+
 ## 1. Tablas de v1 que no pasan completas
 
 El listado completo, con el destino propuesto de cada una y las tablas que sí pasan completas, está en **[`tablas-v1-sin-destino.md`](tablas-v1-sin-destino.md)**. En resumen:
@@ -62,6 +64,7 @@ Estos puntos no cambian las tablas: definen cómo se cargan los datos. Se resuel
 
 | Archivo | Contenido |
 |---|---|
+| `resumen-para-dba.md`, `resumen-para-dba.xlsx` | Resumen de una página para el DBA: destino de cada tabla de v1, tablas de apoyo y decisiones del DBA (el Excel trae una fila por tabla, con filtros) |
 | `tablas-v1-sin-destino.md` | **Listado de las tablas de ARGO v1 que no pasan completas a v2**, con su destino propuesto, y las que sí pasan |
 | `matriz-correspondencia.md` | Columna a columna, 17 tablas v1 → v2: tipos, regla y clase (DIRECTO, TRANSF, PARAM, SIN CORR, DESCARTABLE, POR CONFIRMAR) |
 | `modelo-migracion.dbml` | Modelo en DBML (fuente para dbdiagram.io). Idéntico al DDL |
