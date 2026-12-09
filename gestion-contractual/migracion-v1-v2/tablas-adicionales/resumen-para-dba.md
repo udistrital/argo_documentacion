@@ -1,5 +1,7 @@
 # Resumen para el DBA: qué pasa con cada tabla de ARGO v1 (#421)
 
+**Cifras:** De las 58 tablas de v1 del listado, 17 se compararon columna por columna (las 16 de contratación y `especificacion_tecnica`, que es del módulo de necesidades); las otras 41 son catálogos (11), tablas sin equivalente en v2 (6) y tablas de módulos que por ahora no entran: novedades (11), órdenes de compra (3) y necesidades (10).
+
 Migración de ARGO v1 al modelo v2 de gestión contractual (esquema `gestion_contractual`). Es una propuesta: no ejecuta cambios en ninguna base de datos. Mismo contenido en [`resumen-para-dba.xlsx`](resumen-para-dba.xlsx); detalle columna a columna en [`matriz-correspondencia.md`](matriz-correspondencia.md).
 
 ## 1. Qué pasa con cada tabla de v1
