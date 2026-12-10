@@ -1,5 +1,5 @@
 # ARGO: Estado de Despliegues, CI, PRs y Alertas de Seguridad
-> *Estado generado automáticamente:* `2026-12-09 17:19:48 UTC`
+> *Estado generado automáticamente:* `2026-12-10 17:39:57 UTC`
 
 ---
 ## [gestion_contractual_root_mf](https://github.com/udistrital/gestion_contractual_root_mf)
@@ -29,7 +29,7 @@
 
 ## [gestion_contractual_mf](https://github.com/udistrital/gestion_contractual_mf)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
+- **Estado de Pull Requests:** ⚠️ **4 PR(s) pendiente(s)** (4 en `develop`)
 
 ### Estado CI
 
@@ -41,6 +41,9 @@
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
+| [#175 - feat: tablero por rol y unidad ejecutora, alertas por estado interno y modal de etapas (#427)](https://github.com/udistrital/gestion_contractual_mf/pull/175) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:36:31 UTC | @kdgarzon |
+| [#174 - feat: restringir registro y edición de contrato según unidad ejecutora del abogado (#430)](https://github.com/udistrital/gestion_contractual_mf/pull/174) | `feature/registro-abogado-unidad-ejecutora#430` | `develop` | 2026-12-10 15:02:26 UTC | @MauricioS98 |
+| [#173 - fix: Se corrige carga de supervisores y ordenadores](https://github.com/udistrital/gestion_contractual_mf/pull/173) | `hotfix/ordenadores-supervisores` | `develop` | 2026-12-09 19:59:18 UTC | @jupmorenor |
 | [#130 - feat: servicio de huella digital del navegador (PoC #376)](https://github.com/udistrital/gestion_contractual_mf/pull/130) | `feature/376-browser-fingerprinting` | `develop` | 2026-10-16 01:19:04 UTC | @andrestorresaioros |
 
 
@@ -54,7 +57,7 @@
 
 ## [gestion_contractual_mid](https://github.com/udistrital/gestion_contractual_mid)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ✅ Sin PRs pendientes
+- **Estado de Pull Requests:** ⚠️ **2 PR(s) pendiente(s)** (2 en `develop`)
 
 ### Estado CI
 
@@ -64,8 +67,10 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-✅ *Sin PRs pendientes por resolver en este repositorio.*
-
+| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
+|---|---|---|---|---|
+| [#39 - feat: tablero reenvía el filtro de unidad ejecutora al CRUD (#427)](https://github.com/udistrital/gestion_contractual_mid/pull/39) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:34:59 UTC | @kdgarzon |
+| [#38 - feat: validar rol y unidad ejecutora autorizada en contratos generales (#430)](https://github.com/udistrital/gestion_contractual_mid/pull/38) | `feature/registro-abogado-unidad-ejecutora#430` | `develop` | 2026-12-10 14:57:19 UTC | @MauricioS98 |
 
 
 ### Último Despliegue por Rama
@@ -79,7 +84,7 @@
 
 ## [gestion_contractual_crud](https://github.com/udistrital/gestion_contractual_crud)
 - **Alertas de Seguridad (Dependabot):** ⚠️ **4 total** (Crit: 0, High: 3, Med: 1, Low: 0)
-- **Estado de Pull Requests:** ✅ Sin PRs pendientes
+- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
 
 ### Estado CI
 
@@ -89,8 +94,9 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-✅ *Sin PRs pendientes por resolver en este repositorio.*
-
+| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
+|---|---|---|---|---|
+| [#66 - feat: tablero filtrado por unidad ejecutora y con estado interno de cada contrato (#427)](https://github.com/udistrital/gestion_contractual_crud/pull/66) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:32:35 UTC | @kdgarzon |
 
 
 ### Último Despliegue por Rama
@@ -131,9 +137,9 @@
 
 ### Estado CI
 
-| develop | release/0.0.2 | release/0.0.1 |
-| -- | -- | -- |
-| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/release%2F0.0.2)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/release%2F0.0.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) |
+| develop | release/0.0.3 | release/0.0.2 | release/0.0.1 |
+| -- | -- | -- | -- |
+| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/release%2F0.0.3)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/release%2F0.0.2)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/clausulas_paragrafos_crud/status.svg?ref=refs/heads/release%2F0.0.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/clausulas_paragrafos_crud/) |
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
