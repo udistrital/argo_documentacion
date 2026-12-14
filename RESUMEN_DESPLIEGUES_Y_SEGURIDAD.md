@@ -1,9 +1,9 @@
 # ARGO: Estado de Despliegues, CI, PRs y Alertas de Seguridad
-> *Estado generado automáticamente:* `2026-12-13 16:32:04 UTC`
+> *Estado generado automáticamente:* `2026-12-14 17:04:28 UTC`
 
 ---
 ## [gestion_contractual_root_mf](https://github.com/udistrital/gestion_contractual_root_mf)
-- **Alertas de Seguridad (Dependabot):** ⚠️ **16 total** (Crit: 2, High: 5, Med: 7, Low: 2)
+- **Alertas de Seguridad (Dependabot):** ⚠️ **17 total** (Crit: 2, High: 5, Med: 8, Low: 2)
 - **Estado de Pull Requests:** ✅ Sin PRs pendientes
 
 ### Estado CI
@@ -29,7 +29,7 @@
 
 ## [gestion_contractual_mf](https://github.com/udistrital/gestion_contractual_mf)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ⚠️ **2 PR(s) pendiente(s)** (2 en `develop`)
+- **Estado de Pull Requests:** ⚠️ **3 PR(s) pendiente(s)** (3 en `develop`)
 
 ### Estado CI
 
@@ -41,6 +41,7 @@
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
+| [#178 - Feature/estabilizar registro ue1#426](https://github.com/udistrital/gestion_contractual_mf/pull/178) | `feature/estabilizar-registro-ue1#426` | `develop` | 2026-12-14 05:57:25 UTC | @MauricioS98 |
 | [#177 - feat: flujo de aprobación de la minuta de Rectoría con la máquina de estados (#428)](https://github.com/udistrital/gestion_contractual_mf/pull/177) | `feature/428-flujo-aprobacion-rectoria` | `develop` | 2026-12-10 21:45:44 UTC | @Ivan64Lopez58 |
 | [#130 - feat: servicio de huella digital del navegador (PoC #376)](https://github.com/udistrital/gestion_contractual_mf/pull/130) | `feature/376-browser-fingerprinting` | `develop` | 2026-10-16 01:19:04 UTC | @andrestorresaioros |
 
@@ -55,7 +56,7 @@
 
 ## [gestion_contractual_mid](https://github.com/udistrital/gestion_contractual_mid)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ⚠️ **3 PR(s) pendiente(s)** (3 en `develop`)
+- **Estado de Pull Requests:** ⚠️ **4 PR(s) pendiente(s)** (4 en `develop`)
 
 ### Estado CI
 
@@ -67,6 +68,7 @@
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
+| [#41 - Feature/estabilizar registro ue1#426](https://github.com/udistrital/gestion_contractual_mid/pull/41) | `feature/estabilizar-registro-ue1#426` | `develop` | 2026-12-14 05:56:28 UTC | @MauricioS98 |
 | [#40 - feat: validación de cambios de estado de la minuta con la máquina de estados (#428)](https://github.com/udistrital/gestion_contractual_mid/pull/40) | `feature/428-validar-transiciones` | `develop` | 2026-12-10 21:14:50 UTC | @Ivan64Lopez58 |
 | [#39 - feat: tablero reenvía el filtro de unidad ejecutora al CRUD (#427)](https://github.com/udistrital/gestion_contractual_mid/pull/39) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:34:59 UTC | @kdgarzon |
 | [#38 - feat: validar rol y unidad ejecutora autorizada en contratos generales (#430)](https://github.com/udistrital/gestion_contractual_mid/pull/38) | `feature/registro-abogado-unidad-ejecutora#430` | `develop` | 2026-12-10 14:57:19 UTC | @MauricioS98 |
@@ -83,7 +85,7 @@
 
 ## [gestion_contractual_crud](https://github.com/udistrital/gestion_contractual_crud)
 - **Alertas de Seguridad (Dependabot):** ⚠️ **5 total** (Crit: 0, High: 4, Med: 1, Low: 0)
-- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
+- **Estado de Pull Requests:** ✅ Sin PRs pendientes
 
 ### Estado CI
 
@@ -93,22 +95,21 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
-|---|---|---|---|---|
-| [#66 - feat: tablero filtrado por unidad ejecutora y con estado interno de cada contrato (#427)](https://github.com/udistrital/gestion_contractual_crud/pull/66) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:32:35 UTC | @kdgarzon |
+✅ *Sin PRs pendientes por resolver en este repositorio.*
+
 
 
 ### Último Despliegue por Rama
 
 | Rama Destino | Fecha Merge (UTC) | Último PR Resuelto | Autor |
 |---|---|---|---|
-| `develop` | 2026-12-03 19:08:56 UTC | [#65 - feat: parametro 'include' para consultas getAll](https://github.com/udistrital/gestion_contractual_crud/pull/65) | @jupmorenor |
+| `develop` | 2026-12-13 17:56:23 UTC | [#66 - feat: tablero filtrado por unidad ejecutora y con estado interno de cada contrato (#427)](https://github.com/udistrital/gestion_contractual_crud/pull/66) | @kdgarzon |
 
 ---
 
 ## [minuta_contractual_mid](https://github.com/udistrital/minuta_contractual_mid)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ✅ Sin PRs pendientes
+- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
 
 ### Estado CI
 
@@ -118,8 +119,9 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-✅ *Sin PRs pendientes por resolver en este repositorio.*
-
+| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
+|---|---|---|---|---|
+| [#21 - feat: validación de datos obligatorios y formatos del acta de aprobación de póliza. udistrital/argo_documentacion#431](https://github.com/udistrital/minuta_contractual_mid/pull/21) | `feature/431-renderizado-acta-poliza` | `develop` | 2026-12-13 16:39:55 UTC | @andrestorresaioros |
 
 
 ### Último Despliegue por Rama
@@ -156,8 +158,8 @@
 ---
 
 ## [ordenador_supervisor_mid](https://github.com/udistrital/ordenador_supervisor_mid)
-- **Alertas de Seguridad (Dependabot):** ⚠️ **19 total** (Crit: 3, High: 5, Med: 9, Low: 2)
-- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
+- **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
+- **Estado de Pull Requests:** ✅ Sin PRs pendientes
 
 ### Estado CI
 
@@ -167,16 +169,15 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
-|---|---|---|---|---|
-| [#11 - fix: atención de alertas de Dependabot y actualización de dependencias udistrital/argo_documentacion#365](https://github.com/udistrital/ordenador_supervisor_mid/pull/11) | `feature/365-actualizacion-dependencias` | `develop` | 2026-12-11 15:14:38 UTC | @kdgarzon |
+✅ *Sin PRs pendientes por resolver en este repositorio.*
+
 
 
 ### Último Despliegue por Rama
 
 | Rama Destino | Fecha Merge (UTC) | Último PR Resuelto | Autor |
 |---|---|---|---|
-| `develop` | 2026-12-08 18:20:10 UTC | [#10 - test(core): lograr 100% de cobertura en pruebas unitarias y actualizar dependencias](https://github.com/udistrital/ordenador_supervisor_mid/pull/10) | @kdgarzon |
+| `develop` | 2026-12-13 18:11:13 UTC | [#11 - fix: atención de alertas de Dependabot y actualización de dependencias udistrital/argo_documentacion#365](https://github.com/udistrital/ordenador_supervisor_mid/pull/11) | @kdgarzon |
 | `release/0.0.1` | 2025-01-14 12:11:33 UTC | [#8 - fix: Ajuste puerto por defecto](https://github.com/udistrital/ordenador_supervisor_mid/pull/8) | @edwargl7 |
 
 ---
