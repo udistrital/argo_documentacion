@@ -1,5 +1,5 @@
 # ARGO: Estado de Despliegues, CI, PRs y Alertas de Seguridad
-> *Estado generado automáticamente:* `2026-12-14 17:04:28 UTC`
+> *Estado generado automáticamente:* `2026-12-16 11:36:17 UTC`
 
 ---
 ## [gestion_contractual_root_mf](https://github.com/udistrital/gestion_contractual_root_mf)
@@ -33,16 +33,16 @@
 
 ### Estado CI
 
-| develop | release/2.8.0 | release/2.7.0 |
-| -- | -- | -- |
-| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/release%2F2.8.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/release%2F2.7.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) |
+| develop | release/2.9.1 | release/2.9.0 | release/2.8.0 |
+| -- | -- | -- | -- |
+| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/release%2F2.9.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/release%2F2.9.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mf/status.svg?ref=refs/heads/release%2F2.8.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mf/) |
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
-| [#178 - Feature/estabilizar registro ue1#426](https://github.com/udistrital/gestion_contractual_mf/pull/178) | `feature/estabilizar-registro-ue1#426` | `develop` | 2026-12-14 05:57:25 UTC | @MauricioS98 |
-| [#177 - feat: flujo de aprobación de la minuta de Rectoría con la máquina de estados (#428)](https://github.com/udistrital/gestion_contractual_mf/pull/177) | `feature/428-flujo-aprobacion-rectoria` | `develop` | 2026-12-10 21:45:44 UTC | @Ivan64Lopez58 |
+| [#180 - feat: consultar proveedores_mid por /v1 (#435)](https://github.com/udistrital/gestion_contractual_mf/pull/180) | `feature/435-proveedores-v1` | `develop` | 2026-12-15 20:08:24 UTC | @andrestorresaioros |
+| [#179 - feat: consultar los CDP en /v1 de presupuesto_contractual_mid (#434)](https://github.com/udistrital/gestion_contractual_mf/pull/179) | `feature/434-cdps-v1` | `develop` | 2026-12-15 15:03:19 UTC | @andrestorresaioros |
 | [#130 - feat: servicio de huella digital del navegador (PoC #376)](https://github.com/udistrital/gestion_contractual_mf/pull/130) | `feature/376-browser-fingerprinting` | `develop` | 2026-10-16 01:19:04 UTC | @andrestorresaioros |
 
 
@@ -50,35 +50,32 @@
 
 | Rama Destino | Fecha Merge (UTC) | Último PR Resuelto | Autor |
 |---|---|---|---|
-| `develop` | 2026-12-10 18:18:12 UTC | [#175 - feat: tablero por rol y unidad ejecutora, alertas por estado interno y modal de etapas (#427)](https://github.com/udistrital/gestion_contractual_mf/pull/175) | @kdgarzon |
+| `develop` | 2026-12-15 17:32:35 UTC | [#178 - Feature/estabilizar registro ue1#426](https://github.com/udistrital/gestion_contractual_mf/pull/178) | @MauricioS98 |
 
 ---
 
 ## [gestion_contractual_mid](https://github.com/udistrital/gestion_contractual_mid)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ⚠️ **4 PR(s) pendiente(s)** (4 en `develop`)
+- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
 
 ### Estado CI
 
-| develop | release/2.0.2 |
-| -- | -- |
-| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/release%2F2.0.2)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) |
+| develop | release/2.1.1 | release/2.1.0 | release/2.0.2 |
+| -- | -- | -- | -- |
+| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/release%2F2.1.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/release%2F2.1.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/gestion_contractual_mid/status.svg?ref=refs/heads/release%2F2.0.2)](https://hubci.portaloas.udistrital.edu.co/udistrital/gestion_contractual_mid/) |
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
-| [#41 - Feature/estabilizar registro ue1#426](https://github.com/udistrital/gestion_contractual_mid/pull/41) | `feature/estabilizar-registro-ue1#426` | `develop` | 2026-12-14 05:56:28 UTC | @MauricioS98 |
-| [#40 - feat: validación de cambios de estado de la minuta con la máquina de estados (#428)](https://github.com/udistrital/gestion_contractual_mid/pull/40) | `feature/428-validar-transiciones` | `develop` | 2026-12-10 21:14:50 UTC | @Ivan64Lopez58 |
-| [#39 - feat: tablero reenvía el filtro de unidad ejecutora al CRUD (#427)](https://github.com/udistrital/gestion_contractual_mid/pull/39) | `feature/427-estabilizar-tableros` | `develop` | 2026-12-10 16:34:59 UTC | @kdgarzon |
-| [#38 - feat: validar rol y unidad ejecutora autorizada en contratos generales (#430)](https://github.com/udistrital/gestion_contractual_mid/pull/38) | `feature/registro-abogado-unidad-ejecutora#430` | `develop` | 2026-12-10 14:57:19 UTC | @MauricioS98 |
+| [#43 - feat: consultar proveedores_mid por /v1 (#435)](https://github.com/udistrital/gestion_contractual_mid/pull/43) | `feature/435-proveedores-v1` | `develop` | 2026-12-15 20:08:01 UTC | @andrestorresaioros |
 
 
 ### Último Despliegue por Rama
 
 | Rama Destino | Fecha Merge (UTC) | Último PR Resuelto | Autor |
 |---|---|---|---|
-| `develop` | 2026-12-03 19:07:17 UTC | [#36 - Feature/417 pendientes consumo crud](https://github.com/udistrital/gestion_contractual_mid/pull/36) | @Ivan64Lopez58 |
+| `develop` | 2026-12-15 20:55:39 UTC | [#42 - docs: swagger con POST /contratos-generales y PUT /contratos-generales/{id}. udistrital/argo_documentacion#430](https://github.com/udistrital/gestion_contractual_mid/pull/42) | @andrestorresaioros |
 | `release/2.0.2` | 2026-12-03 19:08:22 UTC | [#37 - fix: listado de contratos generales](https://github.com/udistrital/gestion_contractual_mid/pull/37) | @edwargl7 |
 
 ---
@@ -109,7 +106,7 @@
 
 ## [minuta_contractual_mid](https://github.com/udistrital/minuta_contractual_mid)
 - **Alertas de Seguridad (Dependabot):** ✅ Sin alertas abiertas
-- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
+- **Estado de Pull Requests:** ⚠️ **2 PR(s) pendiente(s)** (2 en `develop`)
 
 ### Estado CI
 
@@ -121,6 +118,7 @@
 
 | PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
 |---|---|---|---|---|
+| [#22 - feat: consultar proveedores_mid por /v1 (#435)](https://github.com/udistrital/minuta_contractual_mid/pull/22) | `feature/435-proveedores-v1` | `develop` | 2026-12-15 20:08:10 UTC | @andrestorresaioros |
 | [#21 - feat: validación de datos obligatorios y formatos del acta de aprobación de póliza. udistrital/argo_documentacion#431](https://github.com/udistrital/minuta_contractual_mid/pull/21) | `feature/431-renderizado-acta-poliza` | `develop` | 2026-12-13 16:39:55 UTC | @andrestorresaioros |
 
 
@@ -183,14 +181,14 @@
 ---
 
 ## [presupuesto_contractual_mid](https://github.com/udistrital/presupuesto_contractual_mid)
-- **Alertas de Seguridad (Dependabot):** ⚠️ **107 total** (Crit: 1, High: 56, Med: 39, Low: 11)
+- **Alertas de Seguridad (Dependabot):** ⚠️ **5 total** (Crit: 0, High: 4, Med: 1, Low: 0)
 - **Estado de Pull Requests:** ✅ Sin PRs pendientes
 
 ### Estado CI
 
-| develop | release/0.0.1 |
-| -- | -- |
-| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/presupuesto_contractual_mid/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/presupuesto_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/presupuesto_contractual_mid/status.svg?ref=refs/heads/release%2F0.0.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/presupuesto_contractual_mid/) |
+| develop | release/0.1.0 | release/0.0.1 |
+| -- | -- | -- |
+| [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/presupuesto_contractual_mid/status.svg?ref=refs/heads/develop)](https://hubci.portaloas.udistrital.edu.co/udistrital/presupuesto_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/presupuesto_contractual_mid/status.svg?ref=refs/heads/release%2F0.1.0)](https://hubci.portaloas.udistrital.edu.co/udistrital/presupuesto_contractual_mid/) | [![Build Status](https://hubci.portaloas.udistrital.edu.co/api/badges/udistrital/presupuesto_contractual_mid/status.svg?ref=refs/heads/release%2F0.0.1)](https://hubci.portaloas.udistrital.edu.co/udistrital/presupuesto_contractual_mid/) |
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
@@ -202,14 +200,14 @@
 
 | Rama Destino | Fecha Merge (UTC) | Último PR Resuelto | Autor |
 |---|---|---|---|
-| `develop` | 2024-08-21 15:50:12 UTC | [#13 - feat: Cambio puerto default](https://github.com/udistrital/presupuesto_contractual_mid/pull/13) | @edwargl7 |
+| `develop` | 2026-12-15 23:01:23 UTC | [#16 - devops: Update .drone.yml](https://github.com/udistrital/presupuesto_contractual_mid/pull/16) | @edwargl7 |
 | `release/0.0.1` | 2024-08-21 15:50:57 UTC | [#14 - feat: cambio puerto por defecto](https://github.com/udistrital/presupuesto_contractual_mid/pull/14) | @edwargl7 |
 
 ---
 
 ## [proveedores_mid](https://github.com/udistrital/proveedores_mid)
 - **Alertas de Seguridad (Dependabot):** ⚠️ **17 total** (Crit: 2, High: 5, Med: 8, Low: 2)
-- **Estado de Pull Requests:** ✅ Sin PRs pendientes
+- **Estado de Pull Requests:** ⚠️ **1 PR(s) pendiente(s)** (1 en `develop`)
 
 ### Estado CI
 
@@ -219,8 +217,9 @@
 
 ### Pull Requests Pendientes por Resolver (Abiertos)
 
-✅ *Sin PRs pendientes por resolver en este repositorio.*
-
+| PR | Rama Origen | Rama Destino | Creado (UTC) | Autor |
+|---|---|---|---|---|
+| [#19 - feat: migrar proveedores_mid a Beego v2 (#435)](https://github.com/udistrital/proveedores_mid/pull/19) | `feature/435-migracion-beego` | `develop` | 2026-12-15 19:54:04 UTC | @andrestorresaioros |
 
 
 ### Último Despliegue por Rama
