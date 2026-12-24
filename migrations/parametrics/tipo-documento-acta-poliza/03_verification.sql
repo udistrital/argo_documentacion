@@ -20,7 +20,7 @@ encontrado AS (
 variables(repositorio, variable, orden) AS (
     VALUES
         ('gestion_contractual_mid', 'POLIZA_TIPO_DOCUMENTO_ACTA_ID', 1),
-        ('gestion_contractual_mf', 'TIPO_DOCUMENTO_ID_PARAMETROS.ACTA_APROBACION_POLIZA (src/environments/tipo-documento-acta-poliza.ts)', 2)
+        ('gestion_contractual_mf', 'TIPO_DOCUMENTO_ID_PARAMETROS.ACTA_APROBACION_POLIZA (src/environments/environment.ts en producción, environment.development.ts en pruebas)', 2)
 )
 SELECT
     v.repositorio,

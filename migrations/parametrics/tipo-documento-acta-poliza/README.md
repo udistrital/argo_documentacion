@@ -14,7 +14,7 @@ No se confunde con el tipo de documento del gestor documental: `TIPO_DOCUMENTO_I
 
 | Código | Nombre | Tipo | Dónde va el id |
 |---|---|---|---|
-| `ACTA_APROB_POL` | Acta de aprobación de póliza | `DOCC` (133 en pruebas) | `gestion_contractual_mid`: `POLIZA_TIPO_DOCUMENTO_ACTA_ID`. `gestion_contractual_mf`: `TIPO_DOCUMENTO_ID_PARAMETROS.ACTA_APROBACION_POLIZA`, en `src/environments/tipo-documento-acta-poliza.ts` |
+| `ACTA_APROB_POL` | Acta de aprobación de póliza | `DOCC` (133 en pruebas) | `gestion_contractual_mid`: `POLIZA_TIPO_DOCUMENTO_ACTA_ID`. `gestion_contractual_mf`: `TIPO_DOCUMENTO_ID_PARAMETROS.ACTA_APROBACION_POLIZA`, en `src/environments/environment.ts` (producción) o `src/environments/environment.development.ts` (pruebas) |
 
 La descripción lleva la marca `[Semilla: issue #447]`. No hay otro parámetro con el código `ACTA_APROB_POL` ni con un nombre que contenga «acta de aprobación» (GET de solo lectura a Parámetros de pruebas, 2026-12-24).
 
@@ -28,7 +28,7 @@ La descripción lleva la marca `[Semilla: issue #447]`. No hay otro parámetro c
 
 Orden de despliegue:
 1. Ejecutar `01_insert.sql` y luego `03_verification.sql`; las dos filas deben decir `OK`.
-2. Copiar el `parametro_id` a `POLIZA_TIPO_DOCUMENTO_ACTA_ID` del MID y a `src/environments/tipo-documento-acta-poliza.ts` del MF.
+2. Copiar el `parametro_id` a `POLIZA_TIPO_DOCUMENTO_ACTA_ID` del MID de ese ambiente y al environment del MF de ese ambiente: `src/environments/environment.ts` en producción, `src/environments/environment.development.ts` en pruebas. El id puede ser distinto en cada ambiente.
 3. Desplegar el MID y el MF.
 
 Antes del rollback en un ambiente con actas, confirmar en la base de Gestión Contractual que ninguna fila lo usa:
