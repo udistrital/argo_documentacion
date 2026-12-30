@@ -33,7 +33,7 @@ WITH tipos_candidatos AS (
 esperados(variable, codigo_esperado, nombre_esperado, orden_esperado) AS (
     VALUES
         ('POLIZA_ESTADO_POR_REGISTRAR_ACTA_ID', 'POR_REGISTRAR_ACTA', 'Por registrar acta', 1),
-        ('POLIZA_ESTADO_REGISTRADA_ID', 'REGISTRADA', 'Acta registrada', 2),
+        ('POLIZA_ESTADO_ACTA_REGISTRADA_ID', 'ACTA_REGISTRADA', 'Acta registrada', 2),
         ('POLIZA_ESTADO_EN_REVISION_JEFE_ID', 'EN_REVISION_JEFE', 'En revisión del jefe', 3),
         ('POLIZA_ESTADO_ACTA_APROBADA_JEFE_ID', 'ACTA_APROBADA_JEFE', 'Aprobada por el jefe', 4),
         ('POLIZA_ESTADO_EN_REVISION_SUPERVISOR_ID', 'EN_REVISION_SUPERV', 'En revisión del supervisor', 5),
@@ -83,7 +83,7 @@ WHERE a.codigo_abreviacion = 'GC_ARGO'
   AND t.codigo_abreviacion = 'EST_POLIZA'
   AND t.nombre = 'Estados de la póliza'
   AND (p.codigo_abreviacion IS NULL OR p.codigo_abreviacion NOT IN (
-      'POR_REGISTRAR_ACTA', 'REGISTRADA', 'EN_REVISION_JEFE', 'ACTA_APROBADA_JEFE',
+      'POR_REGISTRAR_ACTA', 'ACTA_REGISTRADA', 'EN_REVISION_JEFE', 'ACTA_APROBADA_JEFE',
       'EN_REVISION_SUPERV', 'ACTA_APROBADA_SUPERV', 'RECHAZADA'))
 ORDER BY p.numero_orden, p.id;
 

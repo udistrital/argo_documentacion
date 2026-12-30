@@ -47,7 +47,7 @@ BEGIN
         SELECT *
         FROM (VALUES
             ('POR_REGISTRAR_ACTA', 'Por registrar acta'),
-            ('REGISTRADA', 'Acta registrada'),
+            ('ACTA_REGISTRADA', 'Acta registrada'),
             ('EN_REVISION_JEFE', 'En revisión del jefe'),
             ('ACTA_APROBADA_JEFE', 'Aprobada por el jefe'),
             ('EN_REVISION_SUPERV', 'En revisión del supervisor'),
@@ -100,7 +100,7 @@ WHERE p.tipo_parametro_id = (
 AND strpos(COALESCE(p.descripcion, ''), '[Semilla: issue #447]') > 0
 AND (p.codigo_abreviacion, p.nombre) IN (
     ('POR_REGISTRAR_ACTA', 'Por registrar acta'),
-    ('REGISTRADA', 'Acta registrada'),
+    ('ACTA_REGISTRADA', 'Acta registrada'),
     ('EN_REVISION_JEFE', 'En revisión del jefe'),
     ('ACTA_APROBADA_JEFE', 'Aprobada por el jefe'),
     ('EN_REVISION_SUPERV', 'En revisión del supervisor'),

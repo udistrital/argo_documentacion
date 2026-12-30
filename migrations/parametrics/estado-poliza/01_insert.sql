@@ -70,7 +70,7 @@ SELECT v.nombre,
        NULL
 FROM (VALUES
     ('POR_REGISTRAR_ACTA', 'Por registrar acta', 'Póliza registrada; falta cargar el acta firmada por el abogado.', 1),
-    ('REGISTRADA', 'Acta registrada', 'Acta firmada por el abogado cargada.', 2),
+    ('ACTA_REGISTRADA', 'Acta registrada', 'Acta firmada por el abogado cargada.', 2),
     ('EN_REVISION_JEFE', 'En revisión del jefe', 'Acta enviada al jefe para su revisión.', 3),
     ('ACTA_APROBADA_JEFE', 'Aprobada por el jefe', 'Acta aprobada y firmada por el jefe.', 4),
     ('EN_REVISION_SUPERV', 'En revisión del supervisor', 'Acta en revisión del supervisor del contrato.', 5),

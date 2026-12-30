@@ -17,7 +17,7 @@ Tipo: `EST_POLIZA` «Estados de la póliza». Las descripciones del tipo y de lo
 | Orden | Código en Parámetros | Nombre | Variable de `gestion_contractual_mid` |
 |---:|---|---|---|
 | 1 | `POR_REGISTRAR_ACTA` | Por registrar acta | `POLIZA_ESTADO_POR_REGISTRAR_ACTA_ID` |
-| 2 | `REGISTRADA` | Acta registrada | `POLIZA_ESTADO_REGISTRADA_ID` |
+| 2 | `ACTA_REGISTRADA` | Acta registrada | `POLIZA_ESTADO_ACTA_REGISTRADA_ID` |
 | 3 | `EN_REVISION_JEFE` | En revisión del jefe | `POLIZA_ESTADO_EN_REVISION_JEFE_ID` |
 | 4 | `ACTA_APROBADA_JEFE` | Aprobada por el jefe | `POLIZA_ESTADO_ACTA_APROBADA_JEFE_ID` |
 | 5 | `EN_REVISION_SUPERV` | En revisión del supervisor | `POLIZA_ESTADO_EN_REVISION_SUPERVISOR_ID` |
@@ -26,7 +26,7 @@ Tipo: `EST_POLIZA` «Estados de la póliza». Las descripciones del tipo y de lo
 
 - **Códigos 5 y 6 abreviados:** `codigo_abreviacion` es `varchar(20)` (DDL de `parametros_crud` y pruebas: ningún código de los 6.784 parámetros pasa de 20). `EN_REVISION_SUPERVISOR` (22) y `ACTA_APROBADA_SUPERVISOR` (24) no caben. Como el MID usa el id, el código de Parámetros es solo una etiqueta.
 - **Descripción:** en el DDL es `varchar(100)`; todas, con la marca, miden como máximo 92.
-- **Choques revisados** (GET de solo lectura a Parámetros de pruebas, 2026-12-24): no existen el tipo `EST_POLIZA` ni «Estados de la póliza». El código `RECHAZADA` ya existe en el tipo 176 (otra área, «Solicitud rechazada por la empresa»); no choca porque los scripts identifican cada valor dentro de su tipo.
+- **Choques revisados** (GET de solo lectura a Parámetros de pruebas, 2026-12-24 y 2026-12-29): no existen el tipo `EST_POLIZA` ni «Estados de la póliza», ni parámetros con los códigos de esta tabla salvo `RECHAZADA`. El código `RECHAZADA` ya existe en el tipo 176 (otra área, «Solicitud rechazada por la empresa»); no choca porque los scripts identifican cada valor dentro de su tipo.
 
 ## 4. Scripts
 
