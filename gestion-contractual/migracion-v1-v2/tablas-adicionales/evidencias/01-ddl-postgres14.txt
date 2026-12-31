@@ -1,0 +1,37 @@
+# 01 · Carga del DDL v2 (gestion_contractual_crud develop) + DDL de las tablas migracion_* en postgres:14
+# Fecha: 2026-12-01 14:28:18 -0500
+PostgreSQL 14.24 (Debian 14.24-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+## gestion_contractual.sql (develop)
+    146 COMMENT
+     16 CREATE INDEX
+      1 CREATE SCHEMA
+     14 CREATE TABLE
+      1 SET
+
+## ddl/tablas-adicionales.sql (--single-transaction)
+     48 COMMENT
+      7 CREATE INDEX
+      4 CREATE TABLE
+      1 DO
+      1 SET
+
+## Objetos del esquema gestion_contractual
+       grupo       | tablas | pk | fk | uq | ck | indices 
+-------------------+--------+----+----+----+----+---------
+ apoyo migracion_* |      4 |  4 |  4 |  4 |  4 |      15
+ modelo v2         |     14 | 14 | 13 |  3 |  0 |      33
+(2 rows)
+
+## FK de las tablas migracion_*
+                    conname                    |                     tabla                     |              referencia              
+-----------------------------------------------+-----------------------------------------------+--------------------------------------
+ fk_migracion_correspondencia_contrato_general | gestion_contractual.migracion_correspondencia | gestion_contractual.contrato_general
+ fk_migracion_correspondencia_migracion_lote   | gestion_contractual.migracion_correspondencia | gestion_contractual.migracion_lote
+ fk_migracion_registro_legado_contrato_general | gestion_contractual.migracion_registro_legado | gestion_contractual.contrato_general
+ fk_migracion_registro_legado_migracion_lote   | gestion_contractual.migracion_registro_legado | gestion_contractual.migracion_lote
+(4 rows)
+
+## Ejecución en una BD SIN el modelo v2 (debe fallar sin dejar nada a medias)
+psql:<stdin>:28: ERROR:  Falta el modelo v2: ejecute primero gestion_contractual.sql
+Tablas migracion_* creadas: 0

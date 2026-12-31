@@ -1,0 +1,61 @@
+# 04 · Restricciones de las tablas migracion_* con datos ficticios (scripts/pruebas-restricciones.sql)
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+--- Filas válidas
+           tabla           | count 
+---------------------------+-------
+ migracion_lote            |     1
+ migracion_correspondencia |     1
+ migracion_homologacion    |     1
+ migracion_registro_legado |     1
+(4 rows)
+
+--- Columnas que cubre cada UNIQUE
+           tabla           |                restriccion                |                       columnas                       
+---------------------------+-------------------------------------------+------------------------------------------------------
+ migracion_correspondencia | uq_llave_origen_migracion_correspondencia | UNIQUE (tabla_origen, llave_origen, tabla_destino)
+ migracion_homologacion    | uq_valor_origen_migracion_homologacion    | UNIQUE (tabla_origen, valor_origen, columna_destino)
+ migracion_lote            | uq_nombre_migracion_lote                  | UNIQUE (nombre)
+ migracion_registro_legado | uq_llave_origen_migracion_registro_legado | UNIQUE (tabla_origen, llave_origen, motivo)
+(4 rows)
+
+CREATE TABLE
+DO
+--- Casos (esperado frente a obtenido)
+ #  |                                       Caso                                       | Esperado  |                                                                     Obtenido                                                                     | Resultado 
+----+----------------------------------------------------------------------------------+-----------+--------------------------------------------------------------------------------------------------------------------------------------------------+-----------
+  1 | UQ correspondencia: duplicado exacto (tabla_origen, llave_origen, tabla_destino) | RECHAZADO | RECHAZADO: duplicate key value violates unique constraint "uq_llave_origen_migracion_correspondencia"                                            | OK
+  2 | UQ correspondencia: misma llave, otra tabla_destino (cubre tabla_destino)        | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+  3 | UQ correspondencia: misma llave, otra tabla_origen (cubre tabla_origen)          | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+  4 | UQ homologacion: duplicado exacto (tabla_origen, valor_origen, columna_destino)  | RECHAZADO | RECHAZADO: duplicate key value violates unique constraint "uq_valor_origen_migracion_homologacion"                                               | OK
+  5 | UQ homologacion: mismo valor, otra columna_destino (cubre columna_destino)       | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+  6 | UQ homologacion: mismo valor, otra tabla_origen (cubre tabla_origen)             | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+  7 | UQ registro_legado: duplicado exacto (tabla_origen, llave_origen, motivo)        | RECHAZADO | RECHAZADO: duplicate key value violates unique constraint "uq_llave_origen_migracion_registro_legado"                                            | OK
+  8 | UQ registro_legado: misma llave, otro motivo (cubre motivo)                      | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+  9 | UQ registro_legado: misma llave, otra tabla_origen (cubre tabla_origen)          | ACEPTADO  | ACEPTADO                                                                                                                                         | OK
+ 10 | ck_motivo_migracion_registro_legado                                              | RECHAZADO | RECHAZADO: new row for relation "migracion_registro_legado" violates check constraint "ck_motivo_migracion_registro_legado"                      | OK
+ 11 | ck_tabla_destino_migracion_correspondencia                                       | RECHAZADO | RECHAZADO: new row for relation "migracion_correspondencia" violates check constraint "ck_tabla_destino_migracion_correspondencia"               | OK
+ 12 | fk_migracion_correspondencia_contrato_general                                    | RECHAZADO | RECHAZADO: insert or update on table "migracion_correspondencia" violates foreign key constraint "fk_migracion_correspondencia_contrato_general" | OK
+ 13 | fk_migracion_registro_legado_contrato_general                                    | RECHAZADO | RECHAZADO: insert or update on table "migracion_registro_legado" violates foreign key constraint "fk_migracion_registro_legado_contrato_general" | OK
+ 14 | fk_migracion_registro_legado_migracion_lote                                      | RECHAZADO | RECHAZADO: insert or update on table "migracion_registro_legado" violates foreign key constraint "fk_migracion_registro_legado_migracion_lote"   | OK
+ 15 | ck_estado_migracion_lote                                                         | RECHAZADO | RECHAZADO: new row for relation "migracion_lote" violates check constraint "ck_estado_migracion_lote"                                            | OK
+ 16 | ck_fecha_fin_migracion_lote                                                      | RECHAZADO | RECHAZADO: new row for relation "migracion_lote" violates check constraint "ck_fecha_fin_migracion_lote"                                         | OK
+ 17 | datos_origen NOT NULL                                                            | RECHAZADO | RECHAZADO: null value in column "datos_origen" of relation "migracion_registro_legado" violates not-null constraint                              | OK
+(17 rows)
+
+             Resumen             
+---------------------------------
+ 17 de 17 casos como se esperaba
+(1 row)
+
+--- Trazabilidad: todo lo migrado y conservado del contrato 123 de 2023
+          fuente           |     tabla_origen      | llave_origen |              detalle              
+---------------------------+-----------------------+--------------+-----------------------------------
+ migracion_correspondencia | argo.contrato_general | 123|2023     | contrato_general id 1
+ migracion_registro_legado | argo.lugar_ejecucion  | 77           | SIN_CORRESPONDENCIA Cra 7 # 40-53
+(2 rows)
+

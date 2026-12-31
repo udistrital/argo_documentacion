@@ -1,0 +1,13 @@
+# 03 · DDL (ddl/tablas-adicionales.sql) frente al SQL de dbml2sql (@dbml/cli 11.1.0) desde modelo-migracion.dbml
+# Ambos se cargaron en postgres:14 sobre el DDL v2 de develop y se compararon con scripts/describe.sql.
+# Normalizaciones:
+#  1. Nombre de la PK: dbml2sql no permite nombrarla (crea <tabla>_pkey); el DDL usa pk_<tabla>.
+#  2. UNIQUE: dbml2sql las crea como CREATE UNIQUE INDEX; se comparan como índice único (mismo nombre).
+#  3. DEFERRABLE: dbml2sql 11.1.0 agrega DEFERRABLE a todas las FK por defecto; no es parte del modelo.
+#  4. Se quitó del SQL de dbml2sql la tabla de referencia gestion_contractual.contrato_general.
+
+Errores al cargar el SQL de dbml2sql: 0
+FK normalizadas por DEFERRABLE: 4
+Líneas comparadas: 119 (CCM 44, COL 44, CON 12, IDX 15, TCM 4)
+Diferencias:
+0
