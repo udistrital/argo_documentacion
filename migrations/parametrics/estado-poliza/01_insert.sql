@@ -36,7 +36,7 @@ VALUES
      'EN_REVISION_SUPERV', TRUE, 5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
      currval('parametros.tipo_parametro_id_seq'), NULL),
     ('Rechazada',
-     'Acta rechazada con motivo. [Semilla: issue #447]',
+     'Acta rechazada con motivo; el abogado envía el acta corregida al jefe. [Semilla: issue #447]',
      'RECHAZADA', TRUE, 6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP,
      currval('parametros.tipo_parametro_id_seq'), NULL);
 
