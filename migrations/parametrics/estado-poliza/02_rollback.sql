@@ -1,26 +1,38 @@
 SET client_encoding TO 'UTF8';
--- Reversión de 01_insert.sql por sus ids. Ver README.md antes de ejecutarlo.
+-- Reversión de 01_insert.sql por código, tipo y la marca [Semilla: issue #447]. Ver README.md antes de ejecutarlo.
 BEGIN;
 
--- Las llaves de parametro_periodo y parametro_padre_id son ON DELETE SET NULL: se cancela si hay referencias.
 DO $$
+DECLARE
+    tipos   integer[];
+    estados integer[];
 BEGIN
-    IF EXISTS (SELECT 1 FROM parametros.parametro_periodo
-               WHERE parametro_id BETWEEN 8559 AND 8565)
-       OR EXISTS (SELECT 1 FROM parametros.parametro
-                  WHERE parametro_padre_id BETWEEN 8559 AND 8565) THEN
-        RAISE EXCEPTION 'Rollback cancelado: hay registros que referencian los ids 8559 a 8565.';
+    SELECT COALESCE(array_agg(id), '{}') INTO tipos
+    FROM parametros.tipo_parametro
+    WHERE codigo_abreviacion = 'EST_POLIZA'
+      AND area_tipo_id = 25
+      AND descripcion LIKE '%[Semilla: issue #447]%';
+
+    SELECT COALESCE(array_agg(id), '{}') INTO estados
+    FROM parametros.parametro
+    WHERE tipo_parametro_id = ANY (tipos)
+      AND codigo_abreviacion IN ('POR_REGISTRAR_ACTA', 'ACTA_REGISTRADA', 'EN_REVISION_JEFE',
+                                 'ACTA_APROBADA_JEFE', 'EN_REVISION_SUPERV', 'RECHAZADA')
+      AND descripcion LIKE '%[Semilla: issue #447]%';
+
+    -- Las llaves hacia parametro y tipo_parametro son ON DELETE SET NULL: se cancela si hay referencias.
+    IF EXISTS (SELECT 1 FROM parametros.parametro
+               WHERE tipo_parametro_id = ANY (tipos) AND NOT id = ANY (estados)) THEN
+        RAISE EXCEPTION 'Rollback cancelado: el tipo EST_POLIZA tiene parámetros que no crea 01_insert.sql.';
     END IF;
+    IF EXISTS (SELECT 1 FROM parametros.parametro_periodo WHERE parametro_id = ANY (estados))
+       OR EXISTS (SELECT 1 FROM parametros.parametro WHERE parametro_padre_id = ANY (estados)) THEN
+        RAISE EXCEPTION 'Rollback cancelado: hay registros que referencian los estados.';
+    END IF;
+
+    DELETE FROM parametros.parametro WHERE id = ANY (estados);
+    DELETE FROM parametros.tipo_parametro WHERE id = ANY (tipos);
+    RAISE NOTICE 'Borrados: % tipo(s) y % estado(s).', cardinality(tipos), cardinality(estados);
 END $$;
-
-DELETE FROM parametros.parametro
-WHERE id IN (8559, 8560, 8561, 8562, 8563, 8564, 8565)
-  AND tipo_parametro_id = 253
-  AND descripcion LIKE '%[Semilla: issue #447]%';
-
-DELETE FROM parametros.tipo_parametro
-WHERE id = 253
-  AND area_tipo_id = 25
-  AND descripcion LIKE '%[Semilla: issue #447]%';
 
 COMMIT;

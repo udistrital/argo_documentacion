@@ -1,19 +1,25 @@
 SET client_encoding TO 'UTF8';
--- Reversión de 01_insert.sql por su id. Ver README.md antes de ejecutarlo.
+-- Reversión de 01_insert.sql por código, tipo y la marca [Semilla: issue #447]. Ver README.md antes de ejecutarlo.
 BEGIN;
 
--- Las llaves de parametro_periodo y parametro_padre_id son ON DELETE SET NULL: se cancela si hay referencias.
 DO $$
+DECLARE
+    actas integer[];
 BEGIN
-    IF EXISTS (SELECT 1 FROM parametros.parametro_periodo WHERE parametro_id = 8566)
-       OR EXISTS (SELECT 1 FROM parametros.parametro WHERE parametro_padre_id = 8566) THEN
-        RAISE EXCEPTION 'Rollback cancelado: hay registros que referencian el id 8566.';
-    END IF;
-END $$;
+    SELECT COALESCE(array_agg(id), '{}') INTO actas
+    FROM parametros.parametro
+    WHERE codigo_abreviacion = 'ACTA_APROB_POL'
+      AND tipo_parametro_id = 133
+      AND descripcion LIKE '%[Semilla: issue #447]%';
 
-DELETE FROM parametros.parametro
-WHERE id = 8566
-  AND tipo_parametro_id = 133
-  AND descripcion LIKE '%[Semilla: issue #447]%';
+    -- Las llaves hacia parametro son ON DELETE SET NULL: se cancela si hay referencias.
+    IF EXISTS (SELECT 1 FROM parametros.parametro_periodo WHERE parametro_id = ANY (actas))
+       OR EXISTS (SELECT 1 FROM parametros.parametro WHERE parametro_padre_id = ANY (actas)) THEN
+        RAISE EXCEPTION 'Rollback cancelado: hay registros que referencian el acta.';
+    END IF;
+
+    DELETE FROM parametros.parametro WHERE id = ANY (actas);
+    RAISE NOTICE 'Borrados: % parámetro(s).', cardinality(actas);
+END $$;
 
 COMMIT;
